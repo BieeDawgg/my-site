@@ -1,1436 +1,671 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReachDawg — Bio, Music & Som Luy</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
-  <style>
-    :root {
-      --card: rgba(10, 14, 24, 0.44);
-      --surface: rgba(255, 255, 255, 0.06);
-      --surface-hover: rgba(255, 255, 255, 0.13);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #f3f6ff;
-      --muted: #c2cde6;
-      --accent: #38bdf8;
-      --accent-2: #a855f7;
-      --cyan: #22d3ee;
-      --light-blue: #7dd3fc;
-      --ok: #22c55e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: system-ui, -apple-system, sans-serif;
-      color: var(--text);
-      background:
-        linear-gradient(180deg, rgba(6, 9, 16, 0.34), rgba(6, 9, 16, 0.56)),
-        url("/bg.gif") center / cover no-repeat fixed,
-        #090c12;
-      overflow-x: hidden;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d14" />
+    <title>BieeDawgg — Links</title>
+    <style>
+      :root {
+        --glass: rgba(14, 18, 28, 0.24);
+        --glass-hover: rgba(26, 33, 52, 0.45);
+        --border: rgba(255, 255, 255, 0.22);
+        --text: #f8fafc;
+        --muted: #e2e8f0;
+        --yellow: #facc15;
+        --red: #ef4444;
+      }
 
-    /* Interactive snow & wipe layer */
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 30;
-      pointer-events: none;
-    }
+      * {
+        box-sizing: border-box;
+      }
 
-    /* Shared button animation foundation */
-    button, .btn, .btn-ok, .open-pill {
-      position: relative;
-      overflow: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-    button::after, .btn::after, .btn-ok::after, .open-pill::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 20%,
-        rgba(125, 211, 252, 0.38) 48%,
-        rgba(34, 211, 238, 0.65) 52%,
-        transparent 80%
-      );
-      transform: translateX(-140%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    button:hover::after, .btn:hover::after, .btn-ok:hover::after, .open-pill:hover::after {
-      opacity: 1;
-      animation: btnSweepLTR 0.72s ease;
-    }
-    button:active, .btn:active, .btn-ok:active, .open-pill:active {
-      transform: scale(0.96);
-    }
-    @keyframes btnSweepLTR {
-      0%   { transform: translateX(-140%); }
-      100% { transform: translateX(140%); }
-    }
-    @keyframes waveBarLTR {
-      0%   { transform: translateX(-100%); opacity: 0.2; }
-      45%  { opacity: 1; }
-      100% { transform: translateX(100%); opacity: 0.2; }
-    }
-    @keyframes waveBarRTL {
-      0%   { transform: translateX(100%); opacity: 0.2; }
-      45%  { opacity: 1; }
-      100% { transform: translateX(-100%); opacity: 0.2; }
-    }
-    @keyframes tabOrbitCW {
-      0% {
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #0b0d14;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100dvh;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        color: var(--text);
+        background: transparent;
+        position: relative;
+      }
+
+      /* Lock background to full screen on iOS Safari */
+      .bg-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: -4;
+        overflow: hidden;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      .bg-layer video,
+      .bg-layer img {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        min-width: 100%;
+        min-height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: none;
+      }
+
+      .bg-layer .active {
+        display: block;
+      }
+
+      .bg-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: -3;
+        background: rgba(6, 9, 16, 0.16);
+        pointer-events: none;
+      }
+
+      #snowCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .tap-ripple {
+        position: fixed;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        border: 2px solid var(--yellow);
+        box-shadow: 0 0 14px var(--red);
+        pointer-events: none;
+        z-index: 60;
+        transform: translate(-50%, -50%) scale(0.2);
+        animation: rippleOut 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes rippleOut {
+        0% {
+          opacity: 0.95;
+          transform: translate(-50%, -50%) scale(0.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(3.4);
+        }
+      }
+
+      .top-controls {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        right: 14px;
+        z-index: 30;
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 1px solid rgba(254, 240, 138, 0.9);
+        background: var(--yellow);
+        color: #181202;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
         box-shadow:
-          0 0 14px rgba(34, 211, 238, 0.85),
-          6px 0 22px rgba(125, 211, 252, 0.65),
-          -4px -3px 16px rgba(56, 189, 248, 0.45);
+          0 0 12px rgba(250, 204, 21, 0.8),
+          0 0 22px rgba(239, 68, 68, 0.45);
+        transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
       }
-      50% {
+
+      .icon-btn:hover {
+        transform: scale(1.07);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.92);
+      }
+
+      .icon-btn.off {
+        background: rgba(15, 23, 42, 0.65);
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow: none;
+      }
+
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+
+      .layout {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(max(56px, env(safe-area-inset-top) + 46px)) 16px calc(max(24px, env(safe-area-inset-bottom) + 12px));
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 440px;
+        background: var(--glass);
+        border: 1.5px solid rgba(250, 204, 21, 0.85);
+        border-radius: 22px;
+        padding: 18px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         box-shadow:
-          0 0 22px rgba(125, 211, 252, 0.95),
-          -8px 0 26px rgba(34, 211, 238, 0.78),
-          4px 3px 18px rgba(56, 189, 248, 0.55);
+          0 0 14px rgba(250, 204, 21, 0.72),
+          0 0 30px rgba(239, 68, 68, 0.62),
+          0 0 50px rgba(250, 204, 21, 0.25);
       }
-      100% {
-        box-shadow:
-          0 0 14px rgba(34, 211, 238, 0.85),
-          6px 0 22px rgba(125, 211, 252, 0.65),
-          -4px -3px 16px rgba(56, 189, 248, 0.45);
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 14px;
       }
-    }
-    @keyframes tabOrbitCCW {
-      0% {
-        outline: 1.5px solid rgba(125, 211, 252, 0.9);
-        outline-offset: 0px;
+
+      .pfp {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(250, 204, 21, 0.9);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
+        background: rgba(15, 23, 42, 0.45);
+        flex-shrink: 0;
       }
-      50% {
-        outline: 1.5px solid rgba(34, 211, 238, 0.95);
-        outline-offset: 2px;
+
+      .handle {
+        margin: 0;
+        font-size: 1.38rem;
+        font-weight: 800;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
       }
-      100% {
-        outline: 1.5px solid rgba(125, 211, 252, 0.9);
-        outline-offset: 0px;
+
+      .sub {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
       }
-    }
-    @keyframes tabClickWaveLTR {
-      0%   { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-    @keyframes tabClickWaveRTL {
-      0%   { background-position: 200% 50%; }
-      100% { background-position: 0% 50%; }
-    }
 
-    /* Top-left compact audio mute/unmute button (draggable + wipe-friendly) */
-    .audio-fab {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      left: max(14px, env(safe-area-inset-left));
-      z-index: 45;
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(12, 16, 26, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(56, 189, 248, 0.25);
-      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
-    }
-    .audio-fab.dragging { cursor: grabbing; transform: scale(1.06); }
-    .audio-fab:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(34, 211, 238, 0.8);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 24px rgba(34, 211, 238, 0.55);
-    }
-    .audio-fab svg {
-      width: 20px;
-      height: 20px;
-      display: block;
-      pointer-events: none;
-    }
-    .audio-fab .eq-bar {
-      transform-origin: center bottom;
-      transition: opacity 0.2s ease;
-    }
-    .audio-fab.playing .eq-1 { animation: eqBounce 0.9s ease-in-out infinite; }
-    .audio-fab.playing .eq-2 { animation: eqBounce 0.72s ease-in-out infinite 0.18s; }
-    .audio-fab.playing .eq-3 { animation: eqBounce 0.85s ease-in-out infinite 0.35s; }
-    .audio-fab.muted .eq-bar { opacity: 0.25; animation: none; }
-    .audio-fab:not(.muted) .mute-slash { opacity: 0; }
-    .audio-fab.muted .mute-slash { opacity: 1; }
-    @keyframes eqBounce {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-
-    .card {
-      position: relative;
-      z-index: 20;
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
-      will-change: transform;
-    }
-    @media (min-width: 900px) {
-      .card { max-width: 520px; padding: 28px; }
-    }
-    .header { display: flex; align-items: center; gap: 14px; }
-    .avatar-btn {
-      padding: 0; border: 0; background: transparent;
-      cursor: zoom-in; border-radius: 20px; flex-shrink: 0;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .avatar-btn:hover {
-      transform: scale(1.04);
-      box-shadow: 0 0 22px rgba(34, 211, 238, 0.55);
-    }
-    .avatar {
-      width: 72px; height: 72px; border-radius: 20px; object-fit: cover;
-      display: block; border: 1px solid var(--border);
-      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
-    }
-    h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
-    .bio { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
-
-    /* Tabs with dual-direction cyan/light-blue wave + orbiting glow */
-    .tabs {
-      position: relative;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      margin-top: 18px; padding: 4px; border-radius: 14px;
-      background: rgba(0, 0, 0, 0.26);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      overflow: hidden;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
-    }
-    .tabs::before,
-    .tabs::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 2px;
-      pointer-events: none;
-      z-index: 3;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        var(--cyan),
-        var(--light-blue),
-        #e0f2fe,
-        var(--cyan),
-        transparent
-      );
-    }
-    .tabs::before {
-      top: 0;
-      animation: waveBarLTR 2.4s linear infinite;
-    }
-    .tabs::after {
-      bottom: 0;
-      animation: waveBarRTL 2.4s linear infinite;
-    }
-    .tabs.wave-ltr::before { animation: waveBarLTR 0.65s ease-out 1, waveBarLTR 2.4s linear infinite 0.65s; }
-    .tabs.wave-rtl::after { animation: waveBarRTL 0.65s ease-out 1, waveBarRTL 2.4s linear infinite 0.65s; }
-
-    .tab-btn {
-      position: relative;
-      z-index: 2;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 0.86rem;
-      font-weight: 650;
-      color: var(--muted);
-      background: transparent;
-      cursor: pointer;
-      transition: transform 0.18s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-    .tab-btn:hover {
-      color: #e0f2fe;
-      border-color: rgba(125, 211, 252, 0.45);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-    }
-    .tab-btn.active {
-      color: #05131d;
-      background: linear-gradient(
-        110deg,
-        var(--cyan) 0%,
-        var(--light-blue) 35%,
-        #e0f2fe 50%,
-        var(--light-blue) 65%,
-        var(--cyan) 100%
-      );
-      background-size: 200% 100%;
-      border-color: rgba(224, 242, 254, 0.9);
-      animation: tabOrbitCW 2.2s ease-in-out infinite, tabOrbitCCW 2.2s ease-in-out infinite;
-    }
-    .tab-btn.wave-burst-ltr {
-      animation:
-        tabClickWaveLTR 0.7s ease-out 1,
-        tabOrbitCW 2.2s ease-in-out infinite;
-    }
-    .tab-btn.wave-burst-rtl {
-      animation:
-        tabClickWaveRTL 0.7s ease-out 1,
-        tabOrbitCW 2.2s ease-in-out infinite;
-    }
-
-    .panel { display: none; margin-top: 16px; }
-    .panel.active { display: block; }
-
-    .links { display: grid; gap: 10px; }
-    .link-card {
-      position: relative;
-      overflow: hidden;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      text-decoration: none; color: var(--text); background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 13px 15px;
-      transition: 0.18s ease;
-      will-change: transform;
-    }
-    .link-card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(125, 211, 252, 0.65);
-      transform: translateY(-1px);
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
-    }
-    .link-left { display: flex; flex-direction: column; gap: 2px; }
-    .link-title { font-size: 0.94rem; font-weight: 650; }
-    .link-sub { font-size: 0.78rem; color: var(--muted); }
-    .open-pill {
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe; border-radius: 9px; padding: 5px 10px;
-      font-size: 0.76rem; font-weight: 650; flex-shrink: 0;
-      transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-    .link-card:hover .open-pill {
-      background: rgba(34, 211, 238, 0.28);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
-    }
-
-    .tiktok-wrap {
-      margin-top: 12px; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.22); display: none;
-    }
-    .tiktok-wrap.active { display: block; }
-    .tiktok-wrap iframe { display: block; width: 100%; height: 540px; border: 0; }
-
-    .btn {
-      border: 1px solid rgba(186, 230, 253, 0.7);
-      border-radius: 11px; padding: 8px 14px; font-weight: 700;
-      cursor: pointer; color: #05131d;
-      background: linear-gradient(135deg, var(--cyan), var(--light-blue));
-      text-decoration: none; display: inline-block;
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.42);
-      transition: transform 0.16s ease, box-shadow 0.2s ease;
-    }
-    .btn:hover {
-      box-shadow: 0 0 24px rgba(125, 211, 252, 0.78);
-    }
-    .btn-ok {
-      border: 1px solid rgba(134, 239, 172, 0.75);
-      border-radius: 11px; padding: 10px 14px; font-weight: 700;
-      cursor: pointer; color: #052e16;
-      background: linear-gradient(135deg, #4ade80, #86efac);
-      width: 100%; margin-top: 10px;
-      box-shadow: 0 0 16px rgba(74, 222, 128, 0.35);
-      transition: transform 0.16s ease, box-shadow 0.2s ease;
-    }
-    .btn-ok:hover {
-      box-shadow: 0 0 24px rgba(74, 222, 128, 0.65);
-    }
-
-    .spotify-wrap {
-      border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.2);
-    }
-    .spotify-profile-row { margin-top: 10px; display: flex; justify-content: center; }
-
-    .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-    .preset {
-      border: 1px solid var(--border); border-radius: 11px; padding: 9px 4px;
-      font-size: 0.84rem; font-weight: 650; color: var(--text);
-      background: var(--surface); cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-    .preset:hover {
-      border-color: rgba(125, 211, 252, 0.7);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
-    }
-    .preset.active {
-      background: rgba(34, 211, 238, 0.24);
-      border-color: var(--light-blue);
-      color: #e0f2fe;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
-    }
-    .input-row {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(0, 0, 0, 0.22); border: 1px solid var(--border);
-      border-radius: 13px; padding: 4px 12px; margin-bottom: 10px;
-    }
-    .input-row span { color: var(--muted); font-weight: 700; }
-    .input-row input {
-      width: 100%; border: 0; outline: 0; background: transparent;
-      color: var(--text); font-size: 1rem; font-weight: 600; padding: 9px 0;
-    }
-    .note-box {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(8, 12, 20, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      text-align: left;
-    }
-    .note-input {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.26);
-      color: var(--text);
-      padding: 9px 11px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .note-status {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: #86efac;
-      min-height: 16px;
-    }
-    .gen { width: 100%; padding: 12px; font-size: 0.95rem; border-radius: 13px; }
-
-    .qr-box {
-      margin-top: 14px; text-align: center; display: none; padding: 14px;
-      border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
-    }
-    .qr-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px; text-align: left;
-    }
-    .timer-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 999px; flex-shrink: 0;
-      font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums;
-      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-    }
-    .timer-pill.expiring {
-      background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55);
-      color: #fde68a;
-    }
-    .timer-pill.expired {
-      background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-    }
-
-    /* KHQR slip with cyan glow */
-    .khqr-slip {
-      margin: 0 auto;
-      max-width: 290px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid rgba(103, 232, 249, 0.85);
-      box-shadow:
-        0 0 18px rgba(34, 211, 238, 0.65),
-        0 0 42px rgba(6, 182, 212, 0.42),
-        0 18px 36px rgba(0, 0, 0, 0.35);
-      animation: cyanPulse 2.6s ease-in-out infinite;
-    }
-    @keyframes cyanPulse {
-      0%, 100% {
-        box-shadow:
-          0 0 16px rgba(34, 211, 238, 0.62),
-          0 0 38px rgba(6, 182, 212, 0.38),
-          0 18px 36px rgba(0, 0, 0, 0.35);
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
       }
-      50% {
-        box-shadow:
-          0 0 26px rgba(103, 232, 249, 0.9),
-          0 0 58px rgba(34, 211, 238, 0.58),
-          0 18px 36px rgba(0, 0, 0, 0.35);
+
+      .tab-btn {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 9px 12px;
+        background: rgba(10, 14, 24, 0.32);
+        color: var(--text);
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
       }
-    }
-    .khqr-header {
-      background: #e11d2e;
-      color: #fff;
-      padding: 10px 14px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      font-size: 0.95rem;
-      text-align: center;
-      clip-path: polygon(0 0, 100% 0, 100% 74%, 87% 100%, 0 100%);
-    }
-    .khqr-meta {
-      padding: 12px 16px 10px;
-      text-align: left;
-      border-bottom: 1.5px dashed #cbd5e1;
-    }
-    .khqr-merchant {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #64748b;
-    }
-    .khqr-amount {
-      margin-top: 2px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .khqr-body {
-      padding: 14px 16px 16px;
-      display: grid;
-      place-items: center;
-      background: #fff;
-    }
-    .khqr-body img {
-      width: 220px;
-      height: 220px;
-      border-radius: 10px;
-      display: block;
-      max-width: 100%;
-    }
-    .qr-box.is-expired .khqr-slip {
-      opacity: 0.45;
-      filter: grayscale(1);
-      animation: none;
-      box-shadow: none;
-    }
 
-    .thanks-box {
-      margin-top: 14px;
-      display: none;
-      text-align: center;
-      padding: 18px;
-      border-radius: 18px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      animation: popIn 0.28s ease;
-    }
-    .thanks-box.active { display: block; }
-    .thanks-title { font-size: 1.2rem; font-weight: 800; color: #86efac; }
-    .receipt-card {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(8, 12, 20, 0.42);
-      border: 1px dashed rgba(134, 239, 172, 0.45);
-      font-size: 0.84rem;
-      text-align: left;
-    }
-    .receipt-row {
-      display: flex; justify-content: space-between; gap: 10px;
-      padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .receipt-row:last-child { border-bottom: 0; }
-    .receipt-key { color: var(--muted); }
-    .receipt-val { font-weight: 650; text-align: right; word-break: break-all; }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .lightbox {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
-      display: none; place-items: center; padding: 20px; z-index: 50; cursor: zoom-out;
-    }
-    .lightbox.open { display: grid; }
-    .lightbox img {
-      max-width: min(92vw, 420px); max-height: 82vh; border-radius: 24px;
-      border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .tabs::before, .tabs::after, .tab-btn.active, .khqr-slip, button::after, .btn::after, .btn-ok::after, .open-pill::after {
-        animation: none !important;
+      .tab-btn:active {
+        transform: scale(0.95);
       }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <button
-    class="audio-fab muted"
-    id="audioFab"
-    type="button"
-    aria-label="Toggle background music"
-    aria-pressed="false"
-    title="Drag to move · Tap to mute/unmute"
-  >
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
-      <line class="eq-bar eq-1" x1="3" y1="9" x2="3" y2="5" />
-      <line class="eq-bar eq-2" x1="12" y1="4" x2="12" y2="1.5" />
-      <line class="mute-slash" x1="3" y1="3" x2="21" y2="21" stroke="#f87171" stroke-width="2.4" />
-    </svg>
-  </button>
+      .tab-btn.active {
+        background: rgba(250, 204, 21, 0.25);
+        border-color: var(--yellow);
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+      }
 
-  <main class="card" id="mainCard">
-    <div class="header">
-      <button class="avatar-btn" id="avatarBtn" type="button" aria-label="View full profile picture">
-        <img class="avatar" src="/avatar.jpg" alt="ReachDawg" />
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+        animation: fadeIn 0.2s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .links {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .link-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        text-align: left;
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(10, 14, 24, 0.32);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 15px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .link-btn:hover {
+        transform: translateX(3px);
+        background: var(--glass-hover);
+        border-color: rgba(250, 204, 21, 0.85);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+      }
+
+      .link-btn:active {
+        transform: scale(0.97);
+      }
+
+      .tag {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .playlist-frame {
+        width: 100%;
+        height: clamp(215px, 34dvh, 270px);
+        border: 1px solid rgba(250, 204, 21, 0.72);
+        border-radius: 14px;
+        background: rgba(10, 14, 24, 0.45);
+        display: block;
+      }
+
+      .toast {
+        margin-top: 8px;
+        min-height: 16px;
+        font-size: 0.82rem;
+        color: #fde047;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-layer">
+      <video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
+      <img id="bgGif" alt="Background" />
+    </div>
+    <div class="bg-overlay"></div>
+    <canvas id="snowCanvas"></canvas>
+
+    <div class="top-controls">
+      <button id="songBtn" class="icon-btn off" type="button" aria-label="Toggle song" title="Song On/Off">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+        </svg>
       </button>
-      <div>
-        <h1>ReachDawg</h1>
-        <p class="bio">ហូបបាយនៅ? · Check socials, Spotify (សុំម្នាក់ ១០$ មក).</p>
-      </div>
+      <button id="snowBtn" class="icon-btn" type="button" aria-label="Toggle snow" title="Snow On/Off">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 2h2v3.59l2.12-2.12 1.41 1.41L13 8.41V11h2.59l3.53-3.53 1.41 1.41L17.83 11H21v2h-3.17l2.12 2.12-1.41 1.41L15.59 13H13v2.59l3.53 3.53-1.41 1.41L13 18.17V22h-2v-3.83l-2.12 2.12-1.41-1.41L11 15.59V13H8.41l-3.53 3.53-1.41-1.41L6.17 13H3v-2h3.17L4.05 8.88l1.41-1.41L8.41 11H11V8.41L7.47 4.88l1.41-1.41L11 5.59V2z" />
+        </svg>
+      </button>
     </div>
 
-    <div class="tabs" id="tabsBar">
-      <button class="tab-btn active" data-tab="links" type="button">Links</button>
-      <button class="tab-btn" data-tab="music" type="button">Spotify</button>
-      <button class="tab-btn" data-tab="somluy" type="button">Som Luy</button>
-    </div>
+    <audio id="bgSong" autoplay loop playsinline preload="auto"></audio>
 
-    <section class="panel active" id="tab-links">
-      <div class="links">
-        <a class="link-card" href="https://www.tiktok.com/@reachdawg?_r=1&_t=ZS-9CPPzi444NI" target="_blank" rel="noopener">
-          <div class="link-left">
-            <span class="link-title">TikTok</span>
-            <span class="link-sub">@reachdawg</span>
-          </div>
-          <span class="open-pill">Open ↗</span>
-        </a>
-        <a class="link-card" href="https://open.spotify.com/playlist/3ZWsvWogzRpuNRxJa8JTK2?si=VFw2L-3vQvec4XHsUtGarQ&utm_source=copy-link&pi=0Tzas8PDS9GWS" target="_blank" rel="noopener">
-          <div class="link-left">
-            <span class="link-title">Spotify Playlist</span>
-            <span class="link-sub">Embedded in Spotify tab</span>
-          </div>
-          <span class="open-pill">Open ↗</span>
-        </a>
-        <a class="link-card" href="https://open.spotify.com/user/315gqh36kwm2lptts2atkyf4xexq?si=ffwpPCgUTDaTsS2LbPxU5A&utm_source=copy-link" target="_blank" rel="noopener">
-          <div class="link-left">
-            <span class="link-title">Spotify Profile</span>
-            <span class="link-sub">Account &amp; saved playlists</span>
-          </div>
-          <span class="open-pill">Open ↗</span>
-        </a>
-        <a class="link-card" href="https://www.facebook.com/share/1BiE3HK18m/?mibextid=wwXIfr" target="_blank" rel="noopener">
-          <div class="link-left">
-            <span class="link-title">Facebook</span>
-            <span class="link-sub">Profile</span>
-          </div>
-          <span class="open-pill">Open ↗</span>
-        </a>
-        <a class="link-card" href="https://www.roblox.com/users/7534677673/profile" target="_blank" rel="noopener">
-          <div class="link-left">
-            <span class="link-title">Roblox</span>
-            <span class="link-sub">ID 7534677673</span>
-          </div>
-          <span class="open-pill">Open ↗</span>
-        </a>
-      </div>
-
-      <div class="tiktok-wrap" id="tiktokEmbedWrap">
-        <iframe id="tiktokIframe" title="Featured TikTok video" allow="fullscreen; encrypted-media" allowfullscreen loading="lazy"></iframe>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-music">
-      <div class="spotify-wrap">
-        <iframe
-          style="border-radius:12px"
-          src="https://open.spotify.com/embed/playlist/3ZWsvWogzRpuNRxJa8JTK2?utm_source=generator&theme=0"
-          width="100%" height="352" frameborder="0" allowfullscreen=""
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
-        ></iframe>
-      </div>
-      <div class="spotify-profile-row">
-        <a class="btn" href="https://open.spotify.com/user/315gqh36kwm2lptts2atkyf4xexq?si=ffwpPCgUTDaTsS2LbPxU5A&utm_source=copy-link" target="_blank" rel="noopener">
-          Open Spotify Profile ↗
-        </a>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-somluy">
-      <div class="label">Som Luy 🥺 —  KHQR (USD, min $0.01)</div>
-      <div class="presets">
-        <button class="preset" data-amt="0.01" type="button">$0.01</button>
-        <button class="preset" data-amt="0.10" type="button">$0.10</button>
-        <button class="preset active" data-amt="1" type="button">$1</button>
-        <button class="preset" data-amt="5" type="button">$5</button>
-      </div>
-
-      <div class="input-row">
-        <span>$</span>
-        <input id="amountInput" type="number" inputmode="decimal" min="0.01" step="0.01" value="1" placeholder="0.01 or higher" />
-      </div>
-
-      <div class="note-box" id="preNoteBox">
-        <div class="label" style="margin-bottom:6px;">Note for Reach (saved now, sent after paid)</div>
-        <input class="note-input" id="noteInput" type="text" maxlength="140" placeholder="Optional message for ReachDawg..." />
-        <div class="note-status" id="preNoteStatus"></div>
-      </div>
-
-      <button class="btn gen" id="genBtn" type="button">Generate KHQR</button>
-
-      <div class="qr-box" id="qrBox">
-        <div class="qr-topbar">
-          <div class="link-sub" id="qrMeta">Auto-checking Bakong...</div>
-          <span class="timer-pill" id="qrTimer">15:00 left</span>
-        </div>
-        <div class="khqr-slip">
-          <div class="khqr-header">KHQR</div>
-          <div class="khqr-meta">
-            <div class="khqr-merchant" id="khqrName">REACHDAWG</div>
-            <div class="khqr-amount" id="khqrAmount">$1.00 USD</div>
-          </div>
-          <div class="khqr-body">
-            <img id="qrImg" alt="Som Luy KHQR" />
+    <main class="layout">
+      <section class="panel">
+        <div class="profile">
+          <img id="pfpImg" class="pfp" src="/pfp.jpg" alt="BieeDawgg avatar" />
+          <div>
+            <h1 class="handle">BieeDawgg</h1>
+            <p class="sub">Just hoping the right person &amp; notices</p>
           </div>
         </div>
-      </div>
 
-      <div class="thanks-box" id="thanksBox">
-        <div class="thanks-title">Thanks for Luy😳!</div>
-        <div class="link-sub" id="thanksDetail" style="margin-top:6px;">Donation received.</div>
-        <div class="receipt-card">
-          <div class="receipt-row"><span class="receipt-key">Recipient</span><span class="receipt-val" id="rcptMerchant">ReachDawg</span></div>
-          <div class="receipt-row"><span class="receipt-key">Amount</span><span class="receipt-val" id="rcptAmount">$1.00 USD</span></div>
-          <div class="receipt-row"><span class="receipt-key">Status</span><span class="receipt-val" id="rcptStatus">PAID</span></div>
-          <div class="receipt-row"><span class="receipt-key">Reference</span><span class="receipt-val" id="rcptRef">-</span></div>
-          <div class="receipt-row"><span class="receipt-key">Paid At</span><span class="receipt-val" id="rcptTime">-</span></div>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="linksTab" type="button" role="tab">Links</button>
+          <button class="tab-btn" data-tab="playlistTab" type="button" role="tab">Playlist</button>
         </div>
-        <div class="note-status" id="noteStatus" style="margin-top:8px; text-align:center;"></div>
-        <button class="btn-ok" id="downloadReceiptBtn" type="button">Download Receipt (.txt)</button>
-      </div>
-    </section>
 
-    <audio id="bgm" src="/song.mp3" autoplay loop playsinline preload="auto"></audio>
-  </main>
-
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <img src="/avatar.jpg" alt="ReachDawg full profile picture" />
-  </div>
-
-  <script>
-    const TIKTOK_VIDEO_ID = "";
-    const tiktokWrap = document.getElementById("tiktokEmbedWrap");
-    const tiktokIframe = document.getElementById("tiktokIframe");
-    if (/^\d+$/.test(TIKTOK_VIDEO_ID)) {
-      tiktokIframe.src = `https://www.tiktok.com/player/v1/${TIKTOK_VIDEO_ID}?music_info=1&description=1`;
-      tiktokWrap.classList.add("active");
-    }
-
-    const lightbox = document.getElementById("lightbox");
-    document.getElementById("avatarBtn").addEventListener("click", () => {
-      lightbox.classList.add("open");
-      lightbox.setAttribute("aria-hidden", "false");
-    });
-    lightbox.addEventListener("click", () => {
-      lightbox.classList.remove("open");
-      lightbox.setAttribute("aria-hidden", "true");
-    });
-
-    let popCtx = null;
-    function unlockPopCtx() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!popCtx) popCtx = new AudioCtx();
-        if (popCtx.state === "suspended") popCtx.resume().catch(() => {});
-      } catch {}
-    }
-
-    function playPopSound(pitch = 520) {
-      try {
-        unlockPopCtx();
-        if (!popCtx) return;
-        const t = popCtx.currentTime;
-        const osc = popCtx.createOscillator();
-        const gain = popCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(pitch * 0.72, t);
-        osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, t + 0.055);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.14, t + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
-        osc.connect(gain);
-        gain.connect(popCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.09);
-      } catch {}
-    }
-
-    document.querySelectorAll("#tab-links .link-card").forEach((el) => {
-      el.addEventListener("click", () => playPopSound(620));
-    });
-
-    const tabsBar = document.getElementById("tabsBar");
-    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
-    let prevTabIndex = Math.max(0, tabButtons.findIndex((b) => b.classList.contains("active")));
-
-    tabButtons.forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        playPopSound(490);
-        const goingRight = idx >= prevTabIndex;
-        prevTabIndex = idx;
-
-        tabButtons.forEach((b) => {
-          b.classList.remove("active", "wave-burst-ltr", "wave-burst-rtl");
-        });
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-
-        btn.classList.add("active");
-        void btn.offsetWidth;
-        btn.classList.add(goingRight ? "wave-burst-ltr" : "wave-burst-rtl");
-
-        tabsBar.classList.remove("wave-ltr", "wave-rtl");
-        void tabsBar.offsetWidth;
-        tabsBar.classList.add(goingRight ? "wave-ltr" : "wave-rtl");
-
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-      });
-    });
-
-    const bgm = document.getElementById("bgm");
-    const audioFab = document.getElementById("audioFab");
-
-    function syncAudioUi() {
-      const isPlaying = !bgm.paused && !bgm.muted;
-      audioFab.classList.toggle("playing", isPlaying);
-      audioFab.classList.toggle("muted", !isPlaying);
-      audioFab.setAttribute("aria-pressed", String(isPlaying));
-    }
-
-    async function tryPlay() {
-      try {
-        bgm.muted = false;
-        await bgm.play();
-        syncAudioUi();
-        return true;
-      } catch {
-        syncAudioUi();
-        return false;
-      }
-    }
-
-    window.addEventListener("load", async () => {
-      const started = await tryPlay();
-      if (!started) {
-        const unlock = async () => {
-          unlockPopCtx();
-          await tryPlay();
-          document.removeEventListener("click", unlock);
-          document.removeEventListener("touchstart", unlock);
-        };
-        document.addEventListener("click", unlock, { once: true });
-        document.addEventListener("touchstart", unlock, { once: true });
-      }
-    });
-
-    // Drag/swipeable top-left audio button + tap mute/unmute
-    (() => {
-      let dragging = false;
-      let moved = false;
-      let startX = 0, startY = 0, origX = 14, origY = 14;
-
-      audioFab.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        moved = false;
-        audioFab.classList.add("dragging");
-        const rect = audioFab.getBoundingClientRect();
-        origX = rect.left;
-        origY = rect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        audioFab.setPointerCapture(e.pointerId);
-      });
-
-      audioFab.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.hypot(dx, dy) > 6) moved = true;
-        const maxX = window.innerWidth - audioFab.offsetWidth - 8;
-        const maxY = window.innerHeight - audioFab.offsetHeight - 8;
-        const nextX = Math.max(8, Math.min(maxX, origX + dx));
-        const nextY = Math.max(8, Math.min(maxY, origY + dy));
-        audioFab.style.left = `${nextX}px`;
-        audioFab.style.top = `${nextY}px`;
-      });
-
-      const finishDrag = async () => {
-        if (!dragging) return;
-        dragging = false;
-        audioFab.classList.remove("dragging");
-        if (moved) return;
-        unlockPopCtx();
-        if (bgm.paused) {
-          await tryPlay();
-        } else {
-          bgm.muted = !bgm.muted;
-          if (!bgm.muted && bgm.paused) await bgm.play().catch(() => {});
-          syncAudioUi();
-        }
-      };
-
-      audioFab.addEventListener("pointerup", finishDrag);
-      audioFab.addEventListener("pointercancel", finishDrag);
-    })();
-
-    // Timed tremor cues for #mainCard (iOS Safari safe transform)
-    (() => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const card = document.getElementById("mainCard");
-      if (!card) return;
-
-      const LOOP_MS = 2400; // Match /bg.gif loop length in ms
-      const CUES = [
-        [0, 500, 1.0],
-        [1000, 1500, 1.3],
-        [1900, 2300, 0.9]
-      ];
-
-      const style = document.createElement("style");
-      style.textContent = `
-        @keyframes reachCardShake {
-          0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-          20%  { transform: translate3d(calc(var(--jolt, 1) * -6px), calc(var(--jolt, 1) * 2px), 0) rotate(calc(var(--jolt, 1) * -0.7deg)); }
-          40%  { transform: translate3d(calc(var(--jolt, 1) * 6px), calc(var(--jolt, 1) * -2px), 0) rotate(calc(var(--jolt, 1) * 0.7deg)); }
-          60%  { transform: translate3d(calc(var(--jolt, 1) * -4px), calc(var(--jolt, 1) * -1.5px), 0) rotate(calc(var(--jolt, 1) * -0.45deg)); }
-          80%  { transform: translate3d(calc(var(--jolt, 1) * 3px), calc(var(--jolt, 1) * 1.5px), 0) rotate(calc(var(--jolt, 1) * 0.35deg)); }
-        }
-        @keyframes reachLinkShake {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          30%  { transform: translate3d(calc(var(--jolt, 1) * -3px), 0, 0); }
-          65%  { transform: translate3d(calc(var(--jolt, 1) * 3px), 0, 0); }
-        }
-        #mainCard.is-jolting {
-          animation: reachCardShake 120ms linear infinite !important;
-        }
-        #mainCard.is-jolting .link-card {
-          animation: reachLinkShake 120ms linear infinite !important;
-        }
-      `;
-      document.head.appendChild(style);
-
-      const origin = performance.now();
-      let jolting = false;
-
-      function tick(now) {
-        const links = card.querySelectorAll(".link-card");
-
-        if (document.hidden) {
-          if (jolting) {
-            jolting = false;
-            card.classList.remove("is-jolting");
-            card.style.removeProperty("--jolt");
-            links.forEach((el) => el.style.removeProperty("--jolt"));
-          }
-          requestAnimationFrame(tick);
-          return;
-        }
-
-        const t = (now - origin) % LOOP_MS;
-        const activeCue = CUES.find(([start, end]) => t >= start && t <= end);
-
-        if (activeCue) {
-          const strength = String(activeCue[2]);
-          card.style.setProperty("--jolt", strength);
-          links.forEach((el, i) => {
-            el.style.setProperty("--jolt", String(activeCue[2] * (0.7 + (i % 3) * 0.15)));
-          });
-          if (!jolting) {
-            jolting = true;
-            card.classList.add("is-jolting");
-          }
-        } else if (jolting) {
-          jolting = false;
-          card.classList.remove("is-jolting");
-          card.style.removeProperty("--jolt");
-          links.forEach((el) => el.style.removeProperty("--jolt"));
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    })();
-
-    // Snowfall that piles onto buttons/card + wipes with mouse or touch, masked off KHQR slip
-    (() => {
-      const canvas = document.getElementById("snowCanvas");
-      const ctx = canvas.getContext("2d");
-      const flakes = [];
-      const piles = [];
-      let w = 0, h = 0;
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      for (let i = 0; i < 65; i++) {
-        flakes.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          r: 1.4 + Math.random() * 2.4,
-          vy: 0.65 + Math.random() * 1.15,
-          vx: (Math.random() - 0.5) * 0.45,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-
-      function getSurfaceTargets() {
-        return Array.from(document.querySelectorAll("button, .tab-btn, .link-card, .card"))
-          .filter((el) => {
-            const style = getComputedStyle(el);
-            return style.display !== "none" && el.offsetParent !== null;
-          })
-          .map((el) => el.getBoundingClientRect());
-      }
-
-      function wipeAt(clientX, clientY) {
-        const radius = 34;
-        for (let i = piles.length - 1; i >= 0; i--) {
-          if (Math.hypot(piles[i].x - clientX, piles[i].y - clientY) < radius) {
-            piles.splice(i, 1);
-          }
-        }
-      }
-
-      window.addEventListener("pointermove", (e) => {
-        if (e.buttons || e.pointerType === "touch") {
-          wipeAt(e.clientX, e.clientY);
-        }
-      }, { passive: true });
-
-      window.addEventListener("pointerdown", (e) => {
-        wipeAt(e.clientX, e.clientY);
-      }, { passive: true });
-
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        const targets = getSurfaceTargets();
-        const khqrSlip = document.querySelector(".khqr-slip");
-        const khqrRect =
-          khqrSlip && khqrSlip.offsetParent !== null
-            ? khqrSlip.getBoundingClientRect()
-            : null;
-        const pad = 6;
-
-        for (let i = piles.length - 1; i >= 0; i--) {
-          const p = piles[i];
-          if (
-            khqrRect &&
-            p.x >= khqrRect.left - pad &&
-            p.x <= khqrRect.right + pad &&
-            p.y >= khqrRect.top - pad &&
-            p.y <= khqrRect.bottom + pad
-          ) {
-            piles.splice(i, 1);
-          }
-        }
-
-        for (const f of flakes) {
-          f.phase += 0.02;
-          f.x += f.vx + Math.sin(f.phase) * 0.28;
-          f.y += f.vy;
-
-          if (f.x < 0) f.x = w;
-          if (f.x > w) f.x = 0;
-
-          const overKhqr =
-            khqrRect &&
-            f.x >= khqrRect.left - pad &&
-            f.x <= khqrRect.right + pad &&
-            f.y >= khqrRect.top - pad &&
-            f.y <= khqrRect.bottom + pad;
-
-          let landed = false;
-          if (!overKhqr && Math.random() < 0.035) {
-            for (const rect of targets) {
-              if (
-                f.x >= rect.left + 4 &&
-                f.x <= rect.right - 4 &&
-                Math.abs(f.y - rect.top) <= 3.5 &&
-                piles.length < 260
-              ) {
-                piles.push({
-                  x: f.x,
-                  y: rect.top + 1,
-                  r: Math.min(3.6, f.r + 0.6)
-                });
-                landed = true;
-                break;
-              }
-            }
-          }
-
-          if (landed || f.y > h) {
-            f.y = -6;
-            f.x = Math.random() * w;
-            continue;
-          }
-
-          if (!overKhqr) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        for (const p of piles) {
-          ctx.fillStyle = "rgba(240, 249, 255, 0.9)";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (khqrRect) {
-          ctx.clearRect(
-            khqrRect.left - pad,
-            khqrRect.top - pad,
-            khqrRect.width + pad * 2,
-            khqrRect.height + pad * 2
-          );
-        }
-
-        requestAnimationFrame(tick);
-      }
-      tick();
-    })();
-
-    const thanksAudio = new Audio("/thanks.mp3");
-    thanksAudio.preload = "auto";
-
-    function playChimeFallback() {
-      try {
-        unlockPopCtx();
-        if (!popCtx) return;
-        const notes = [587.33, 880];
-        notes.forEach((freq, i) => {
-          const osc = popCtx.createOscillator();
-          const gain = popCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          const t = popCtx.currentTime + i * 0.14;
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(0.28, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-          osc.connect(gain);
-          gain.connect(popCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.48);
-        });
-      } catch {}
-    }
-
-    function playThanksSound() {
-      unlockPopCtx();
-      thanksAudio.currentTime = 0;
-      thanksAudio.play().catch(() => {
-        playChimeFallback();
-      });
-    }
-
-    let currentMd5 = null;
-    let currentDonation = null;
-    let pollTimer = null;
-    let pollStartedAt = 0;
-    let countdownTimer = null;
-    let thanked = false;
-    let noteAutoSent = false;
-
-    const POLL_INTERVAL_MS = 25_000;
-    const MAX_AUTO_POLL_MS = 5 * 60 * 1000;
-
-    function stopPolling() {
-      clearInterval(pollTimer);
-      pollTimer = null;
-    }
-
-    const noteInput = document.getElementById("noteInput");
-    const preNoteStatus = document.getElementById("preNoteStatus");
-
-    noteInput.addEventListener("input", () => {
-      if (noteAutoSent) return;
-      const trimmed = noteInput.value.replace(/\s+/g, " ").trim();
-      preNoteStatus.textContent = trimmed
-        ? "Saved locally · will send to Discord after payment"
-        : "";
-    });
-
-    async function flushPendingNote(md5) {
-      const thanksStatus = document.getElementById("noteStatus");
-      const note = noteInput.value.replace(/\s+/g, " ").trim().slice(0, 140);
-      if (!note || !md5 || noteAutoSent) return;
-
-      thanksStatus.textContent = "Sending your note to Discord...";
-
-      try {
-        const res = await fetch("/api/donate/note", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ md5, note })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          thanksStatus.textContent = data.error || "Note couldn't send yet.";
-          return;
-        }
-        noteAutoSent = true;
-        noteInput.disabled = true;
-        preNoteStatus.textContent = "Sent to Discord after payment!";
-        thanksStatus.textContent = "Note sent to Discord!";
-      } catch {
-        thanksStatus.textContent = "Network error sending note.";
-      }
-    }
-
-    function formatTimeLeft(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function startCountdown(expiresAt) {
-      clearInterval(countdownTimer);
-      const timerEl = document.getElementById("qrTimer");
-      const qrBox = document.getElementById("qrBox");
-      qrBox.classList.remove("is-expired");
-
-      const tick = () => {
-        const left = expiresAt - Date.now();
-        timerEl.classList.remove("expiring", "expired");
-
-        if (left <= 0) {
-          timerEl.textContent = "Expired";
-          timerEl.classList.add("expired");
-          qrBox.classList.add("is-expired");
-          document.getElementById("qrMeta").textContent = "QR expired · generate a new one";
-          stopPolling();
-          clearInterval(countdownTimer);
-          return;
-        }
-
-        timerEl.textContent = `${formatTimeLeft(left)} left`;
-        if (left <= 60_000) timerEl.classList.add("expiring");
-      };
-
-      tick();
-      countdownTimer = setInterval(tick, 1000);
-    }
-
-    function buildReceiptText(d) {
-      return [
-        "========================================",
-        "          LUY —  RECEIPT     ",
-        "========================================",
-        "Thank you for the Luy! Gamsahabnida",
-        `Recipient : ${d.merchantName || "ReachDawg"}`,
-        `Amount    : $${Number(d.amount).toFixed(2)} ${d.currency || "USD"}`,
-        `Status    : PAID`,
-        `Reference : ${d.md5 || "-"}`,
-        `Paid At   : ${new Date(d.paidAt || Date.now()).toLocaleString()}`,
-        "========================================"
-      ].join("\n");
-    }
-
-    function showThanks(amount, info = {}) {
-      if (thanked) return;
-      thanked = true;
-      stopPolling();
-      clearInterval(countdownTimer);
-
-      const qrBox = document.getElementById("qrBox");
-      qrBox.style.display = "none";
-      qrBox.classList.remove("is-expired");
-      document.getElementById("qrImg").removeAttribute("src");
-
-      const merged = {
-        ...(currentDonation || {}),
-        ...info,
-        amount: amount ?? info.amount ?? currentDonation?.amount ?? amountInput.value,
-        currency: info.currency ?? currentDonation?.currency ?? "USD",
-        merchantName: info.merchantName ?? currentDonation?.merchantName ?? "ReachDawg",
-        md5: info.md5 ?? currentDonation?.md5 ?? currentMd5 ?? "-",
-        paidAt: info.paidAt || Date.now()
-      };
-      currentDonation = merged;
-
-      document.getElementById("thanksDetail").textContent = `Received $${Number(merged.amount).toFixed(2)} · Som Luy complete.`;
-      document.getElementById("rcptMerchant").textContent = merged.merchantName;
-      document.getElementById("rcptAmount").textContent = `$${Number(merged.amount).toFixed(2)} ${merged.currency}`;
-      document.getElementById("rcptStatus").textContent = "PAID";
-      document.getElementById("rcptRef").textContent = merged.md5;
-      document.getElementById("rcptTime").textContent = new Date(merged.paidAt).toLocaleString();
-      document.getElementById("noteStatus").textContent = "";
-
-      document.getElementById("thanksBox").classList.add("active");
-      playThanksSound();
-      flushPendingNote(merged.md5);
-    }
-
-    function startAutoPolling(md5, expiresAt) {
-      stopPolling();
-      pollStartedAt = Date.now();
-
-      const runCheck = async () => {
-        if (thanked || !currentMd5 || currentMd5 !== md5) {
-          stopPolling();
-          return;
-        }
-        if (document.hidden) return;
-        if (Date.now() >= expiresAt || Date.now() - pollStartedAt >= MAX_AUTO_POLL_MS) {
-          stopPolling();
-          document.getElementById("qrMeta").textContent =
-            "Auto-check paused · generate a new QR to keep checking";
-          return;
-        }
+        <div id="linksTab" class="tab-panel active">
+          <nav class="links" aria-label="Social links">
+            <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
+              <span>Spotify</span>
+              <span class="tag">Profile ↗</span>
+            </a>
+
+            <a class="link-btn" href="https://open.spotify.com/playlist/7w5zCNZJqWBxk9Ek5osA86?si=RP7fSm1mSu2MJRFWh6v3vw&utm_source=copy-link&pi=9dlBZOlySPaNF" target="_blank" rel="noopener noreferrer">
+              <span>Spotify Playlist</span>
+              <span class="tag">Listen ↗</span>
+            </a>
+
+            <a class="link-btn" href="https://www.roblox.com/share?code=9a4ad9011029d7438b82c752080bc950&type=Profile&source=ProfileShare&stamp=1797866017202" target="_blank" rel="noopener noreferrer">
+              <span>Roblox</span>
+              <span class="tag">Profile ↗</span>
+            </a>
+
+            <a class="link-btn" href="https://www.instagram.com/2biee2biee?fqnt=cW5rMjBoajg3Z2c3&utm_source=qr" target="_blank" rel="noopener noreferrer">
+              <span>Instagram</span>
+              <span class="tag">@2biee2biee ↗</span>
+            </a>
+
+            <button id="discordBtn" class="link-btn" type="button">
+              <span>Discord</span>
+              <span class="tag">_2bieebiee (Copy)</span>
+            </button>
+          </nav>
+        </div>
+
+        <div id="playlistTab" class="tab-panel">
+          <iframe
+            class="playlist-frame"
+            src="https://open.spotify.com/embed/playlist/7w5zCNZJqWBxk9Ek5osA86?utm_source=generator&theme=0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="BieeDawgg Spotify Playlist"
+          ></iframe>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      const toast = document.getElementById("toast");
+
+      async function exists(url) {
         try {
-          const st = await fetch(`/api/donate/status/${md5}?verify=1`, {
-            headers: { "x-verify-paid": "1" }
-          });
-          if (!st.ok) return;
-          const info = await st.json().catch(() => ({}));
-          if (info.status === "paid" || info.paid === true) {
-            stopPolling();
-            showThanks(info.amount ?? currentDonation?.amount, { ...info, md5 });
-          } else if (info.quotaExceeded) {
-            stopPolling();
-            document.getElementById("qrMeta").textContent =
-              "Daily Bakong limit hit · resets at 00:00 UTC";
+          const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+          return res.ok;
+        } catch {
+          return false;
+        }
+      }
+
+      (async function loadAssets() {
+        const bgVideo = document.getElementById("bgVideo");
+        const bgGif = document.getElementById("bgGif");
+        const pfpImg = document.getElementById("pfpImg");
+
+        if (await exists("/bg.mp4")) {
+          bgVideo.src = "/bg.mp4";
+          bgVideo.classList.add("active");
+          bgVideo.play().catch(() => {});
+        } else if (await exists("/bg.gif")) {
+          bgGif.src = "/bg.gif";
+          bgGif.classList.add("active");
+        }
+
+        for (const candidate of ["/pfp.jpg", "/pfp.png", "/pfp.jpeg"]) {
+          if (await exists(candidate)) {
+            pfpImg.src = candidate;
+            return;
           }
+        }
+        pfpImg.style.display = "none";
+      })();
+
+      let audioCtx = null;
+      function playPopSound(kind = "pop") {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          if (kind === "tab") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.07);
+          } else if (kind === "link") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.055);
+          }
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
         } catch {}
-      };
-
-      runCheck();
-      pollTimer = setInterval(runCheck, POLL_INTERVAL_MS);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        stopPolling();
-      } else if (currentMd5 && !thanked && currentDonation && Date.now() < currentDonation.expiresAt) {
-        startAutoPolling(currentMd5, currentDonation.expiresAt);
       }
-    });
 
-    document.getElementById("downloadReceiptBtn").addEventListener("click", () => {
-      if (!currentDonation) return;
-      playPopSound(660);
-      const text = buildReceiptText(currentDonation);
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const shortRef = String(currentDonation.md5 || "receipt").slice(0, 8);
-      a.href = url;
-      a.download = `som-luy-receipt-${shortRef}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
+      document.addEventListener("pointerdown", (e) => {
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        ripple.style.left = `${e.clientX}px`;
+        ripple.style.top = `${e.clientY}px`;
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 520);
 
-    const amountInput = document.getElementById("amountInput");
-    document.querySelectorAll(".preset").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        playPopSound(540);
-        document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        amountInput.value = btn.dataset.amt;
+        if (e.target.closest(".tab-btn")) {
+          playPopSound("tab");
+        } else if (e.target.closest("a.link-btn")) {
+          playPopSound("link");
+        } else {
+          playPopSound("pop");
+        }
+      }, { passive: true });
+
+      // Audio autoplay + first-gesture unlock (checks /song.mp3 first, then /song.mp4)
+      const song = document.getElementById("bgSong");
+      const songBtn = document.getElementById("songBtn");
+      song.volume = 0.45;
+      let songReady = false;
+      let userPaused = false;
+      let unlockListenersAttached = false;
+
+      function syncSongBtn(playing) {
+        songBtn.classList.toggle("off", !playing);
+      }
+
+      function removeUnlockListeners() {
+        if (!unlockListenersAttached) return;
+        document.removeEventListener("pointerdown", unlockAutoplay, true);
+        document.removeEventListener("touchstart", unlockAutoplay, true);
+        document.removeEventListener("keydown", unlockAutoplay, true);
+        unlockListenersAttached = false;
+      }
+
+      async function attemptAutoplay() {
+        if (!songReady || userPaused) return false;
+        try {
+          song.muted = false;
+          await song.play();
+          syncSongBtn(true);
+          toast.textContent = "";
+          removeUnlockListeners();
+          return true;
+        } catch {
+          syncSongBtn(false);
+          return false;
+        }
+      }
+
+      async function unlockAutoplay() {
+        if (!songReady || userPaused) return;
+        await attemptAutoplay();
+      }
+
+      function attachUnlockListeners() {
+        if (unlockListenersAttached) return;
+        document.addEventListener("pointerdown", unlockAutoplay, { capture: true, passive: true });
+        document.addEventListener("touchstart", unlockAutoplay, { capture: true, passive: true });
+        document.addEventListener("keydown", unlockAutoplay, { capture: true });
+        unlockListenersAttached = true;
+      }
+
+      (async function initSong() {
+        for (const src of ["/song.mp3", "/song.mp4"]) {
+          if (await exists(src)) {
+            song.src = src;
+            songReady = true;
+            break;
+          }
+        }
+        if (!songReady) {
+          toast.textContent = "Missing public/song.mp3";
+          return;
+        }
+        song.load();
+        attachUnlockListeners();
+        const played = await attemptAutoplay();
+        if (!played) {
+          toast.textContent = "Tap anywhere to start song";
+        }
+      })();
+
+      song.addEventListener("canplaythrough", () => {
+        if (songReady && !userPaused && song.paused) {
+          attemptAutoplay();
+        }
       });
-    });
 
-    amountInput.addEventListener("input", () => {
-      document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
-    });
+      song.addEventListener("play", () => syncSongBtn(true));
+      song.addEventListener("pause", () => syncSongBtn(false));
 
-    document.getElementById("genBtn").addEventListener("click", async () => {
-      unlockPopCtx();
-      thanksAudio.load();
-      playPopSound(580);
-      const amount = Number(amountInput.value);
-      if (!Number.isFinite(amount) || amount < 0.01) {
-        alert("Minimum amount is $0.01");
-        return;
-      }
+      song.addEventListener("error", () => {
+        const code = song.error ? song.error.code : "unknown";
+        toast.textContent = `Audio error (code ${code})`;
+        syncSongBtn(false);
+      });
 
-      const btn = document.getElementById("genBtn");
-      btn.textContent = "Generating...";
-      btn.disabled = true;
-      thanked = false;
-      noteAutoSent = false;
-      noteInput.disabled = false;
-      stopPolling();
-      clearInterval(countdownTimer);
-      document.getElementById("thanksBox").classList.remove("active");
+      songBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!songReady) {
+          toast.textContent = "Missing public/song.mp3";
+          return;
+        }
+        if (song.paused) {
+          userPaused = false;
+          const ok = await attemptAutoplay();
+          if (!ok) {
+            toast.textContent = "Tap again to allow audio";
+          }
+        } else {
+          userPaused = true;
+          song.pause();
+          syncSongBtn(false);
+        }
+      });
 
-      try {
-        const res = await fetch("/api/donate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount, currency: "USD" })
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.tab;
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === targetId));
         });
-        const data = await res.json();
-        if (!res.ok) { alert(data.error || "Error generating KHQR"); return; }
+      });
 
-        currentMd5 = data.md5;
-        const expiresAt = data.expiresAt || (Date.now() + 15 * 60 * 1000);
-        const merchantName = data.merchantName || "ReachDawg";
-        currentDonation = {
-          md5: data.md5,
-          amount: data.amount,
-          currency: data.currency || "USD",
-          merchantName,
-          expiresAt
-        };
+      const discordBtn = document.getElementById("discordBtn");
+      discordBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("_2bieebiee");
+          toast.textContent = "Copied: _2bieebiee";
+        } catch {
+          toast.textContent = "Discord: _2bieebiee";
+        }
+      });
 
-        document.getElementById("khqrName").textContent = merchantName.toUpperCase();
-        document.getElementById("khqrAmount").textContent = `$${Number(data.amount).toFixed(2)} ${currentDonation.currency}`;
-        document.getElementById("qrImg").src = data.qrDataUrl;
-        document.getElementById("qrMeta").textContent = `Auto-checking Bakong · ref ${data.md5.slice(0, 8)}`;
-        document.getElementById("qrBox").style.display = "block";
-        startCountdown(expiresAt);
-        startAutoPolling(currentMd5, expiresAt);
-      } catch {
-        alert("Network error. Check if Railway is running.");
-      } finally {
-        btn.textContent = "Generate KHQR";
-        btn.disabled = false;
+      const snowCanvas = document.getElementById("snowCanvas");
+      const snowCtx = snowCanvas.getContext("2d");
+      const snowBtn = document.getElementById("snowBtn");
+      let snowEnabled = true;
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
       }
-    });
-  </script>
-</body>
+
+      function initFlakes() {
+        const count = Math.min(90, Math.floor(window.innerWidth / 8));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: 1.3 + Math.random() * 2.8,
+          vy: 0.8 + Math.random() * 1.8,
+          vx: -0.4 + Math.random() * 0.8,
+          a: 0.45 + Math.random() * 0.55
+        }));
+      }
+
+      function drawSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        if (snowEnabled) {
+          for (const f of flakes) {
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+            snowCtx.fill();
+
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > snowCanvas.height + 10) {
+              f.y = -10;
+              f.x = Math.random() * snowCanvas.width;
+            }
+            if (f.x > snowCanvas.width + 10) f.x = -10;
+            if (f.x < -10) f.x = snowCanvas.width + 10;
+          }
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      resizeSnow();
+      initFlakes();
+      drawSnow();
+      window.addEventListener("resize", () => {
+        resizeSnow();
+        initFlakes();
+      });
+
+      snowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        snowEnabled = !snowEnabled;
+        snowBtn.classList.toggle("off", !snowEnabled);
+      });
+    </script>
+  </body>
 </html>
