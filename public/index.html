@@ -3,14 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d14" />
     <title>BieeDawgg — Links</title>
     <style>
       :root {
-        --glass: rgba(10, 14, 24, 0.16);
-        --glass-hover: rgba(24, 32, 52, 0.34);
+        --glass: rgba(14, 18, 28, 0.24);
+        --glass-hover: rgba(26, 33, 52, 0.45);
         --border: rgba(255, 255, 255, 0.22);
         --text: #f8fafc;
-        --muted: #f1f5f9;
+        --muted: #e2e8f0;
         --yellow: #facc15;
         --red: #ef4444;
       }
@@ -26,11 +27,10 @@
         min-height: 100dvh;
         font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: var(--text);
-        background: transparent;
+        background: #0b0d14;
         overflow-x: hidden;
       }
 
-      /* Full-bleed background */
       .bg-layer {
         position: fixed;
         inset: -24px;
@@ -58,11 +58,10 @@
         position: fixed;
         inset: 0;
         z-index: -3;
-        background: rgba(0, 0, 0, 0.08);
+        background: rgba(6, 9, 16, 0.22);
         pointer-events: none;
       }
 
-      /* Snow canvas */
       #snowCanvas {
         position: fixed;
         inset: 0;
@@ -70,7 +69,6 @@
         pointer-events: none;
       }
 
-      /* Tap/click ripple animation */
       .tap-ripple {
         position: fixed;
         width: 18px;
@@ -95,19 +93,18 @@
         }
       }
 
-      /* Top-right icon controls */
       .top-controls {
         position: fixed;
-        top: max(16px, env(safe-area-inset-top));
-        right: 16px;
+        top: max(14px, env(safe-area-inset-top));
+        right: 14px;
         z-index: 30;
         display: flex;
         gap: 8px;
       }
 
       .icon-btn {
-        width: 40px;
-        height: 40px;
+        width: 38px;
+        height: 38px;
         border-radius: 999px;
         border: 1px solid rgba(254, 240, 138, 0.9);
         background: var(--yellow);
@@ -130,75 +127,73 @@
       }
 
       .icon-btn.off {
-        background: rgba(15, 23, 42, 0.55);
+        background: rgba(15, 23, 42, 0.65);
         color: #e2e8f0;
         border-color: rgba(255, 255, 255, 0.35);
         box-shadow: none;
       }
 
       .icon-btn svg {
-        width: 19px;
-        height: 19px;
+        width: 18px;
+        height: 18px;
         fill: currentColor;
       }
 
       .layout {
         min-height: 100dvh;
         display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        padding: 24px clamp(16px, 5vw, 64px) max(28px, env(safe-area-inset-bottom));
+        align-items: center;
+        justify-content: center;
+        padding: calc(max(56px, env(safe-area-inset-top) + 46px)) 16px calc(max(24px, env(safe-area-inset-bottom) + 12px));
       }
 
-      /* See-through panel with yellow + red glow */
       .panel {
         width: 100%;
-        max-width: 420px;
+        max-width: 410px;
         background: var(--glass);
-        border: 1.5px solid rgba(250, 204, 21, 0.78);
+        border: 1.5px solid rgba(250, 204, 21, 0.85);
         border-radius: 22px;
-        padding: 20px;
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        padding: 18px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         box-shadow:
-          0 0 14px rgba(250, 204, 21, 0.65),
-          0 0 28px rgba(239, 68, 68, 0.55),
-          0 0 46px rgba(250, 204, 21, 0.25);
+          0 0 14px rgba(250, 204, 21, 0.72),
+          0 0 30px rgba(239, 68, 68, 0.62),
+          0 0 50px rgba(250, 204, 21, 0.25);
       }
 
       .profile {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 13px;
         margin-bottom: 14px;
       }
 
       .pfp {
-        width: 66px;
-        height: 66px;
+        width: 62px;
+        height: 62px;
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid rgba(250, 204, 21, 0.88);
-        box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+        border: 2px solid rgba(250, 204, 21, 0.9);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
         background: rgba(15, 23, 42, 0.45);
         flex-shrink: 0;
       }
 
       .handle {
         margin: 0;
-        font-size: 1.42rem;
+        font-size: 1.38rem;
         font-weight: 800;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
       }
 
       .sub {
-        margin: 3px 0 0;
+        margin: 2px 0 0;
         color: var(--muted);
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
       }
 
-      /* Tabs */
       .tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -210,7 +205,7 @@
         border: 1px solid var(--border);
         border-radius: 12px;
         padding: 9px 12px;
-        background: rgba(10, 14, 24, 0.22);
+        background: rgba(10, 14, 24, 0.32);
         color: var(--text);
         font-weight: 700;
         font-size: 0.88rem;
@@ -223,9 +218,9 @@
       }
 
       .tab-btn.active {
-        background: rgba(250, 204, 21, 0.22);
+        background: rgba(250, 204, 21, 0.25);
         border-color: var(--yellow);
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
       }
 
       .tab-panel {
@@ -256,7 +251,7 @@
         text-align: left;
         text-decoration: none;
         color: var(--text);
-        background: rgba(10, 14, 24, 0.22);
+        background: rgba(10, 14, 24, 0.32);
         border: 1px solid var(--border);
         border-radius: 14px;
         padding: 12px 15px;
@@ -282,18 +277,20 @@
         color: var(--muted);
       }
 
+      /* Compact Spotify embed so there is no empty gray box */
       .playlist-frame {
         width: 100%;
-        height: 352px;
-        border: 1px solid rgba(250, 204, 21, 0.55);
+        height: 152px;
+        border: 1px solid rgba(250, 204, 21, 0.65);
         border-radius: 14px;
-        background: rgba(10, 14, 24, 0.35);
+        background: rgba(10, 14, 24, 0.5);
+        display: block;
       }
 
       .toast {
-        margin-top: 10px;
-        min-height: 18px;
-        font-size: 0.84rem;
+        margin-top: 8px;
+        min-height: 16px;
+        font-size: 0.82rem;
         color: #fde047;
       }
     </style>
@@ -306,7 +303,6 @@
     <div class="bg-overlay"></div>
     <canvas id="snowCanvas"></canvas>
 
-    <!-- Icon-only controls: Song On/Off + Snow On/Off -->
     <div class="top-controls">
       <button id="songBtn" class="icon-btn off" type="button" aria-label="Toggle song" title="Song On/Off">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -333,11 +329,11 @@
         </div>
 
         <div class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="linksTab" type="button" role="tab">Links</button>
-          <button class="tab-btn" data-tab="playlistTab" type="button" role="tab">Playlist</button>
+          <button class="tab-btn" data-tab="linksTab" type="button" role="tab">Links</button>
+          <button class="tab-btn active" data-tab="playlistTab" type="button" role="tab">Playlist</button>
         </div>
 
-        <div id="linksTab" class="tab-panel active">
+        <div id="linksTab" class="tab-panel">
           <nav class="links" aria-label="Social links">
             <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
               <span>Spotify</span>
@@ -366,7 +362,7 @@
           </nav>
         </div>
 
-        <div id="playlistTab" class="tab-panel">
+        <div id="playlistTab" class="tab-panel active">
           <iframe
             class="playlist-frame"
             src="https://open.spotify.com/embed/playlist/7w5zCNZJqWBxk9Ek5osA86?utm_source=generator&theme=0"
@@ -381,7 +377,6 @@
     </main>
 
     <script>
-      // 1. Background & avatar loader
       async function exists(url) {
         try {
           const res = await fetch(url, { method: "HEAD", cache: "no-store" });
@@ -414,7 +409,6 @@
         pfpImg.style.display = "none";
       })();
 
-      // 2. Pop + click sound synthesizer (Web Audio API)
       let audioCtx = null;
       function playPopSound(kind = "pop") {
         try {
@@ -452,7 +446,6 @@
         } catch {}
       }
 
-      // 3. Touch/click animation + pop sound
       document.addEventListener("pointerdown", (e) => {
         const ripple = document.createElement("span");
         ripple.className = "tap-ripple";
@@ -470,7 +463,6 @@
         }
       }, { passive: true });
 
-      // 4. Song icon toggle + autoplay attempt
       const song = document.getElementById("bgSong");
       const songBtn = document.getElementById("songBtn");
       song.volume = 0.45;
@@ -502,7 +494,6 @@
         }
       });
 
-      // 5. Tabs
       const tabBtns = document.querySelectorAll(".tab-btn");
       const tabPanels = document.querySelectorAll(".tab-panel");
       tabBtns.forEach((btn) => {
@@ -513,7 +504,6 @@
         });
       });
 
-      // 6. Discord copy
       const discordBtn = document.getElementById("discordBtn");
       const toast = document.getElementById("toast");
       discordBtn.addEventListener("click", async () => {
@@ -525,7 +515,6 @@
         }
       });
 
-      // 7. Snow effect + toggle
       const snowCanvas = document.getElementById("snowCanvas");
       const snowCtx = snowCanvas.getContext("2d");
       const snowBtn = document.getElementById("snowBtn");
