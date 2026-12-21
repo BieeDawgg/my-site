@@ -6,11 +6,12 @@
     <title>BieeDawgg — Links</title>
     <style>
       :root {
-        --glass: rgba(12, 15, 26, 0.62);
-        --glass-hover: rgba(26, 32, 54, 0.82);
-        --border: rgba(255, 255, 255, 0.14);
+        /* More see-through glass so background shows clearly */
+        --glass: rgba(10, 14, 24, 0.28);
+        --glass-hover: rgba(24, 32, 52, 0.52);
+        --border: rgba(255, 255, 255, 0.18);
         --text: #f8fafc;
-        --muted: #cbd5e1;
+        --muted: #e2e8f0;
         --accent: #38bdf8;
       }
 
@@ -28,19 +29,26 @@
         overflow-x: hidden;
       }
 
-      /* Background media (MP4 video or GIF fallback) */
+      /* Full-screen background layer */
       .bg-layer {
         position: fixed;
         inset: 0;
         z-index: -3;
         overflow: hidden;
+        pointer-events: none;
       }
 
       .bg-layer video,
       .bg-layer img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: none;
+      }
+
+      .bg-layer .active {
         display: block;
       }
 
@@ -49,89 +57,88 @@
         inset: 0;
         z-index: -4;
         background:
-          radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 45%),
-          radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.3), transparent 50%),
+          radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.3), transparent 45%),
+          radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.28), transparent 50%),
           #090c14;
       }
 
+      /* Very light tint so GIF/MP4 stays vivid */
       .bg-overlay {
         position: fixed;
         inset: 0;
         z-index: -2;
-        background: linear-gradient(
-          90deg,
-          rgba(7, 10, 18, 0.86) 0%,
-          rgba(7, 10, 18, 0.62) 55%,
-          rgba(7, 10, 18, 0.45) 100%
-        );
-        backdrop-filter: blur(4px);
+        background: rgba(6, 9, 16, 0.18);
+        pointer-events: none;
       }
 
-      /* Left-aligned layout */
+      /* Button/panel position: RIGHT side by default.
+         Change justify-content to flex-start (left) or center (middle). */
       .layout {
         min-height: 100vh;
         display: flex;
-        align-items: center;
-        padding: 32px 20px 32px clamp(20px, 6vw, 72px);
+        align-items: flex-end; /* bottom-aligned; use center or flex-start */
+        justify-content: flex-end; /* right side; use flex-start for left */
+        padding: 28px clamp(18px, 5vw, 64px);
       }
 
       .panel {
         width: 100%;
-        max-width: 430px;
+        max-width: 410px;
         background: var(--glass);
         border: 1px solid var(--border);
-        border-radius: 24px;
-        padding: 24px;
-        backdrop-filter: blur(16px);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        border-radius: 22px;
+        padding: 20px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
       }
 
       .profile {
         display: flex;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 18px;
+        gap: 14px;
+        margin-bottom: 14px;
       }
 
       .pfp {
-        width: 76px;
-        height: 76px;
+        width: 68px;
+        height: 68px;
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid rgba(255, 255, 255, 0.35);
-        background: #1e293b;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        background: rgba(30, 41, 59, 0.5);
         flex-shrink: 0;
       }
 
       .handle {
         margin: 0;
-        font-size: 1.55rem;
+        font-size: 1.45rem;
         font-weight: 800;
-        letter-spacing: -0.02em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
       }
 
       .sub {
-        margin: 4px 0 0;
+        margin: 3px 0 0;
         color: var(--muted);
-        font-size: 0.92rem;
+        font-size: 0.88rem;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
       }
 
-      /* Audio bar */
       .audio-bar {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 10px 12px;
+        padding: 9px 11px;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.06);
+        background: rgba(10, 14, 24, 0.25);
         border: 1px solid var(--border);
-        margin-bottom: 18px;
+        margin-bottom: 14px;
       }
 
       .audio-btn {
         border: 0;
         border-radius: 10px;
-        padding: 8px 12px;
+        padding: 7px 12px;
         font-weight: 700;
         cursor: pointer;
         background: var(--accent);
@@ -141,7 +148,7 @@
       .audio-meta {
         flex: 1;
         min-width: 0;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         color: var(--muted);
         white-space: nowrap;
         overflow: hidden;
@@ -149,15 +156,14 @@
       }
 
       .vol {
-        width: 76px;
+        width: 72px;
         accent-color: var(--accent);
       }
 
-      /* Left-aligned link buttons */
       .links {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 9px;
       }
 
       .link-btn {
@@ -168,32 +174,31 @@
         text-align: left;
         text-decoration: none;
         color: var(--text);
-        background: rgba(255, 255, 255, 0.06);
+        background: rgba(10, 14, 24, 0.26);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 13px 16px;
+        padding: 12px 15px;
         font-weight: 600;
-        font-size: 0.98rem;
+        font-size: 0.96rem;
         cursor: pointer;
         transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
       }
 
       .link-btn:hover {
-        transform: translateX(4px);
+        transform: translateY(-2px);
         background: var(--glass-hover);
-        border-color: rgba(56, 189, 248, 0.6);
+        border-color: rgba(56, 189, 248, 0.75);
       }
 
       .tag {
         font-size: 0.78rem;
         color: var(--muted);
-        font-weight: 500;
       }
 
       .toast {
-        margin-top: 12px;
-        min-height: 20px;
-        font-size: 0.85rem;
+        margin-top: 10px;
+        min-height: 18px;
+        font-size: 0.84rem;
         color: #7dd3fc;
       }
     </style>
@@ -201,12 +206,9 @@
   <body>
     <div class="bg-fallback"></div>
 
-    <!-- Background: uses bg.mp4 if present, otherwise falls back to bg.gif -->
     <div class="bg-layer">
-      <video id="bgVideo" autoplay loop muted playsinline>
-        <source src="/assets/bg.mp4" type="video/mp4" />
-      </video>
-      <img id="bgGif" src="/assets/bg.gif" alt="Background" style="display: none;" />
+      <video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
+      <img id="bgGif" alt="Background" />
     </div>
     <div class="bg-overlay"></div>
 
@@ -226,13 +228,11 @@
         </div>
 
         <div class="audio-bar">
-          <button id="playBtn" class="audio-btn" type="button">Play Song</button>
-          <div id="audioStatus" class="audio-meta">song.mp4 (click to play)</div>
-          <input id="volSlider" class="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume" />
+          <button id="playBtn" class="audio-btn" type="button">Play</button>
+          <div id="audioStatus" class="audio-meta">Trying autoplay...</div>
+          <input id="volSlider" class="vol" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Volume" />
         </div>
-        <audio id="bgSong" loop preload="metadata">
-          <source src="/assets/song.mp4" type="video/mp4" />
-        </audio>
+        <audio id="bgSong" src="/assets/song.mp4" loop preload="auto"></audio>
 
         <nav class="links" aria-label="Social links">
           <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
@@ -266,55 +266,93 @@
     </main>
 
     <script>
-      // Fallback from bg.mp4 to bg.gif if MP4 isn't uploaded
-      const bgVideo = document.getElementById("bgVideo");
-      const bgGif = document.getElementById("bgGif");
-      bgVideo.addEventListener("error", () => {
-        bgVideo.style.display = "none";
-        bgGif.style.display = "block";
-      });
-      bgGif.addEventListener("error", () => {
-        bgGif.style.display = "none";
-      });
+      // 1. Reliable background loader (MP4 first, then GIF)
+      async function exists(url) {
+        try {
+          const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+          return res.ok;
+        } catch {
+          return false;
+        }
+      }
 
-      // MP4 song player
+      (async function loadBackground() {
+        const bgVideo = document.getElementById("bgVideo");
+        const bgGif = document.getElementById("bgGif");
+
+        if (await exists("/assets/bg.mp4")) {
+          bgVideo.src = "/assets/bg.mp4";
+          bgVideo.classList.add("active");
+          bgVideo.play().catch(() => {});
+          return;
+        }
+
+        if (await exists("/assets/bg.gif")) {
+          bgGif.src = "/assets/bg.gif";
+          bgGif.classList.add("active");
+        }
+      })();
+
+      // 2. Autoplay song on open + instant unlock on first tap/click
       const song = document.getElementById("bgSong");
       const playBtn = document.getElementById("playBtn");
       const audioStatus = document.getElementById("audioStatus");
       const volSlider = document.getElementById("volSlider");
       song.volume = Number(volSlider.value);
 
-      playBtn.addEventListener("click", async () => {
+      async function tryPlaySong() {
         try {
-          if (song.paused) {
-            await song.play();
-            playBtn.textContent = "Pause";
-            audioStatus.textContent = "Playing song.mp4";
-          } else {
-            song.pause();
-            playBtn.textContent = "Play Song";
-            audioStatus.textContent = "Paused";
-          }
+          await song.play();
+          playBtn.textContent = "Pause";
+          audioStatus.textContent = "Playing song.mp4";
+          return true;
         } catch {
-          audioStatus.textContent = "Add public/assets/song.mp4 to play";
+          playBtn.textContent = "Play";
+          audioStatus.textContent = "Tap anywhere to unmute/play";
+          return false;
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        tryPlaySong();
+      });
+
+      const unlockOnce = async () => {
+        const ok = await tryPlaySong();
+        if (ok) {
+          document.removeEventListener("pointerdown", unlockOnce);
+          document.removeEventListener("keydown", unlockOnce);
+        }
+      };
+      document.addEventListener("pointerdown", unlockOnce, { passive: true });
+      document.addEventListener("keydown", unlockOnce);
+
+      playBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (song.paused) {
+          await tryPlaySong();
+        } else {
+          song.pause();
+          playBtn.textContent = "Play";
+          audioStatus.textContent = "Paused";
         }
       });
 
       song.addEventListener("error", () => {
-        audioStatus.textContent = "Missing public/assets/song.mp4";
+        audioStatus.textContent = "Check public/assets/song.mp4";
       });
 
       volSlider.addEventListener("input", () => {
         song.volume = Number(volSlider.value);
       });
 
-      // Copy Discord username
+      // 3. Copy Discord handle
       const discordBtn = document.getElementById("discordBtn");
       const toast = document.getElementById("toast");
       discordBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText("_2bieebiee");
-          toast.textContent = "Copied Discord username: _2bieebiee";
+          toast.textContent = "Copied: _2bieebiee";
         } catch {
           toast.textContent = "Discord: _2bieebiee";
         }
