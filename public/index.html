@@ -1,1 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BieeDawgg — Links</title>
+    <style>
+      :root {
+        --glass: rgba(12, 15, 26, 0.62);
+        --glass-hover: rgba(26, 32, 54, 0.82);
+        --border: rgba(255, 255, 255, 0.14);
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --accent: #38bdf8;
+      }
 
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        color: var(--text);
+        background: #090c14;
+        overflow-x: hidden;
+      }
+
+      /* Background media (MP4 video or GIF fallback) */
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        z-index: -3;
+        overflow: hidden;
+      }
+
+      .bg-layer video,
+      .bg-layer img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .bg-fallback {
+        position: fixed;
+        inset: 0;
+        z-index: -4;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 45%),
+          radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.3), transparent 50%),
+          #090c14;
+      }
+
+      .bg-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(
+          90deg,
+          rgba(7, 10, 18, 0.86) 0%,
+          rgba(7, 10, 18, 0.62) 55%,
+          rgba(7, 10, 18, 0.45) 100%
+        );
+        backdrop-filter: blur(4px);
+      }
+
+      /* Left-aligned layout */
+      .layout {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 32px 20px 32px clamp(20px, 6vw, 72px);
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 430px;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 24px;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .pfp {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        background: #1e293b;
+        flex-shrink: 0;
+      }
+
+      .handle {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .sub {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      /* Audio bar */
+      .audio-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        margin-bottom: 18px;
+      }
+
+      .audio-btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--accent);
+        color: #06101c;
+      }
+
+      .audio-meta {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .vol {
+        width: 76px;
+        accent-color: var(--accent);
+      }
+
+      /* Left-aligned link buttons */
+      .links {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .link-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        text-align: left;
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 13px 16px;
+        font-weight: 600;
+        font-size: 0.98rem;
+        cursor: pointer;
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      }
+
+      .link-btn:hover {
+        transform: translateX(4px);
+        background: var(--glass-hover);
+        border-color: rgba(56, 189, 248, 0.6);
+      }
+
+      .tag {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .toast {
+        margin-top: 12px;
+        min-height: 20px;
+        font-size: 0.85rem;
+        color: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-fallback"></div>
+
+    <!-- Background: uses bg.mp4 if present, otherwise falls back to bg.gif -->
+    <div class="bg-layer">
+      <video id="bgVideo" autoplay loop muted playsinline>
+        <source src="/assets/bg.mp4" type="video/mp4" />
+      </video>
+      <img id="bgGif" src="/assets/bg.gif" alt="Background" style="display: none;" />
+    </div>
+    <div class="bg-overlay"></div>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="profile">
+          <img
+            class="pfp"
+            src="/assets/pfp.png"
+            alt="BieeDawgg avatar"
+            onerror="this.style.background='linear-gradient(135deg,#38bdf8,#a855f7)';"
+          />
+          <div>
+            <h1 class="handle">BieeDawgg</h1>
+            <p class="sub">Socials, playlists &amp; vibes</p>
+          </div>
+        </div>
+
+        <div class="audio-bar">
+          <button id="playBtn" class="audio-btn" type="button">Play Song</button>
+          <div id="audioStatus" class="audio-meta">song.mp4 (click to play)</div>
+          <input id="volSlider" class="vol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume" />
+        </div>
+        <audio id="bgSong" loop preload="metadata">
+          <source src="/assets/song.mp4" type="video/mp4" />
+        </audio>
+
+        <nav class="links" aria-label="Social links">
+          <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
+            <span>Spotify</span>
+            <span class="tag">Profile ↗</span>
+          </a>
+
+          <a class="link-btn" href="https://open.spotify.com/playlist/7w5zCNZJqWBxk9Ek5osA86?si=RP7fSm1mSu2MJRFWh6v3vw&utm_source=copy-link&pi=9dlBZOlySPaNF" target="_blank" rel="noopener noreferrer">
+            <span>Spotify Playlist</span>
+            <span class="tag">Listen ↗</span>
+          </a>
+
+          <a class="link-btn" href="https://www.roblox.com/share?code=9a4ad9011029d7438b82c752080bc950&type=Profile&source=ProfileShare&stamp=1797866017202" target="_blank" rel="noopener noreferrer">
+            <span>Roblox</span>
+            <span class="tag">Profile ↗</span>
+          </a>
+
+          <a class="link-btn" href="https://www.instagram.com/2biee2biee?fqnt=cW5rMjBoajg3Z2c3&utm_source=qr" target="_blank" rel="noopener noreferrer">
+            <span>Instagram</span>
+            <span class="tag">@2biee2biee ↗</span>
+          </a>
+
+          <button id="discordBtn" class="link-btn" type="button">
+            <span>Discord</span>
+            <span class="tag">_2bieebiee (Copy)</span>
+          </button>
+        </nav>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      // Fallback from bg.mp4 to bg.gif if MP4 isn't uploaded
+      const bgVideo = document.getElementById("bgVideo");
+      const bgGif = document.getElementById("bgGif");
+      bgVideo.addEventListener("error", () => {
+        bgVideo.style.display = "none";
+        bgGif.style.display = "block";
+      });
+      bgGif.addEventListener("error", () => {
+        bgGif.style.display = "none";
+      });
+
+      // MP4 song player
+      const song = document.getElementById("bgSong");
+      const playBtn = document.getElementById("playBtn");
+      const audioStatus = document.getElementById("audioStatus");
+      const volSlider = document.getElementById("volSlider");
+      song.volume = Number(volSlider.value);
+
+      playBtn.addEventListener("click", async () => {
+        try {
+          if (song.paused) {
+            await song.play();
+            playBtn.textContent = "Pause";
+            audioStatus.textContent = "Playing song.mp4";
+          } else {
+            song.pause();
+            playBtn.textContent = "Play Song";
+            audioStatus.textContent = "Paused";
+          }
+        } catch {
+          audioStatus.textContent = "Add public/assets/song.mp4 to play";
+        }
+      });
+
+      song.addEventListener("error", () => {
+        audioStatus.textContent = "Missing public/assets/song.mp4";
+      });
+
+      volSlider.addEventListener("input", () => {
+        song.volume = Number(volSlider.value);
+      });
+
+      // Copy Discord username
+      const discordBtn = document.getElementById("discordBtn");
+      const toast = document.getElementById("toast");
+      discordBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("_2bieebiee");
+          toast.textContent = "Copied Discord username: _2bieebiee";
+        } catch {
+          toast.textContent = "Discord: _2bieebiee";
+        }
+      });
+    </script>
+  </body>
+</html>
