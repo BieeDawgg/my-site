@@ -6,7 +6,6 @@
     <title>BieeDawgg — Links</title>
     <style>
       :root {
-        /* More see-through glass so background shows clearly */
         --glass: rgba(10, 14, 24, 0.28);
         --glass-hover: rgba(24, 32, 52, 0.52);
         --border: rgba(255, 255, 255, 0.18);
@@ -29,7 +28,6 @@
         overflow-x: hidden;
       }
 
-      /* Full-screen background layer */
       .bg-layer {
         position: fixed;
         inset: 0;
@@ -62,7 +60,6 @@
           #090c14;
       }
 
-      /* Very light tint so GIF/MP4 stays vivid */
       .bg-overlay {
         position: fixed;
         inset: 0;
@@ -71,13 +68,11 @@
         pointer-events: none;
       }
 
-      /* Button/panel position: RIGHT side by default.
-         Change justify-content to flex-start (left) or center (middle). */
       .layout {
         min-height: 100vh;
         display: flex;
-        align-items: flex-end; /* bottom-aligned; use center or flex-start */
-        justify-content: flex-end; /* right side; use flex-start for left */
+        align-items: flex-end;
+        justify-content: flex-end;
         padding: 28px clamp(18px, 5vw, 64px);
       }
 
@@ -217,7 +212,7 @@
         <div class="profile">
           <img
             class="pfp"
-            src="/assets/pfp.png"
+            src="/pfp.png"
             alt="BieeDawgg avatar"
             onerror="this.style.background='linear-gradient(135deg,#38bdf8,#a855f7)';"
           />
@@ -232,7 +227,7 @@
           <div id="audioStatus" class="audio-meta">Trying autoplay...</div>
           <input id="volSlider" class="vol" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Volume" />
         </div>
-        <audio id="bgSong" src="/assets/song.mp4" loop preload="auto"></audio>
+        <audio id="bgSong" src="/song.mp4" loop preload="auto"></audio>
 
         <nav class="links" aria-label="Social links">
           <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
@@ -266,7 +261,6 @@
     </main>
 
     <script>
-      // 1. Reliable background loader (MP4 first, then GIF)
       async function exists(url) {
         try {
           const res = await fetch(url, { method: "HEAD", cache: "no-store" });
@@ -280,20 +274,19 @@
         const bgVideo = document.getElementById("bgVideo");
         const bgGif = document.getElementById("bgGif");
 
-        if (await exists("/assets/bg.mp4")) {
-          bgVideo.src = "/assets/bg.mp4";
+        if (await exists("/bg.mp4")) {
+          bgVideo.src = "/bg.mp4";
           bgVideo.classList.add("active");
           bgVideo.play().catch(() => {});
           return;
         }
 
-        if (await exists("/assets/bg.gif")) {
-          bgGif.src = "/assets/bg.gif";
+        if (await exists("/bg.gif")) {
+          bgGif.src = "/bg.gif";
           bgGif.classList.add("active");
         }
       })();
 
-      // 2. Autoplay song on open + instant unlock on first tap/click
       const song = document.getElementById("bgSong");
       const playBtn = document.getElementById("playBtn");
       const audioStatus = document.getElementById("audioStatus");
@@ -339,14 +332,13 @@
       });
 
       song.addEventListener("error", () => {
-        audioStatus.textContent = "Check public/assets/song.mp4";
+        audioStatus.textContent = "Check public/song.mp4";
       });
 
       volSlider.addEventListener("input", () => {
         song.volume = Number(volSlider.value);
       });
 
-      // 3. Copy Discord handle
       const discordBtn = document.getElementById("discordBtn");
       const toast = document.getElementById("toast");
       discordBtn.addEventListener("click", async () => {
