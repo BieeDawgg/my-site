@@ -2,17 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>BieeDawgg — Links</title>
     <style>
       :root {
-        --glass: rgba(10, 14, 24, 0.28);
-        --glass-hover: rgba(24, 32, 52, 0.52);
-        --border: rgba(255, 255, 255, 0.18);
+        --glass: rgba(10, 14, 24, 0.16);
+        --glass-hover: rgba(24, 32, 52, 0.34);
+        --border: rgba(255, 255, 255, 0.22);
         --text: #f8fafc;
-        --muted: #e2e8f0;
+        --muted: #f1f5f9;
         --yellow: #facc15;
-        --yellow-glow: rgba(250, 204, 21, 0.72);
+        --red: #ef4444;
       }
 
       * {
@@ -22,16 +22,18 @@
       html,
       body {
         margin: 0;
-        min-height: 100%;
+        width: 100%;
+        min-height: 100dvh;
         font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: var(--text);
-        background: #090c14;
+        background: transparent;
         overflow-x: hidden;
       }
 
+      /* Full-bleed background across iOS notches & home bar */
       .bg-layer {
         position: fixed;
-        inset: 0;
+        inset: -24px;
         z-index: -3;
         overflow: hidden;
         pointer-events: none;
@@ -44,6 +46,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: center;
         display: none;
       }
 
@@ -51,79 +54,64 @@
         display: block;
       }
 
-      .bg-fallback {
-        position: fixed;
-        inset: 0;
-        z-index: -4;
-        background:
-          radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.3), transparent 45%),
-          radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.28), transparent 50%),
-          #090c14;
-      }
-
       .bg-overlay {
         position: fixed;
         inset: 0;
         z-index: -2;
-        background: rgba(6, 9, 16, 0.18);
+        background: rgba(0, 0, 0, 0.08);
         pointer-events: none;
       }
 
-      /* Small glowing yellow song button (top-right corner) */
+      /* Small glowing yellow song button */
       .song-fab {
         position: fixed;
-        top: 18px;
+        top: max(18px, env(safe-area-inset-top));
         right: 18px;
         z-index: 20;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 12px;
-        border: 1px solid rgba(254, 240, 138, 0.85);
+        padding: 8px 13px;
+        border: 1px solid rgba(254, 240, 138, 0.9);
         border-radius: 999px;
         background: var(--yellow);
         color: #181202;
         font-size: 0.78rem;
         font-weight: 800;
-        letter-spacing: 0.02em;
         cursor: pointer;
         box-shadow:
-          0 0 12px var(--yellow-glow),
-          0 0 26px rgba(250, 204, 21, 0.38);
-        transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+          0 0 12px rgba(250, 204, 21, 0.8),
+          0 0 26px rgba(250, 204, 21, 0.45);
+        transition: transform 0.15s ease;
       }
 
       .song-fab:hover {
         transform: scale(1.05);
-        filter: brightness(1.06);
-        box-shadow:
-          0 0 16px rgba(250, 204, 21, 0.95),
-          0 0 34px rgba(250, 204, 21, 0.55);
-      }
-
-      .song-fab.paused {
-        opacity: 0.82;
-        box-shadow: 0 0 8px rgba(250, 204, 21, 0.35);
       }
 
       .layout {
-        min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         align-items: flex-end;
         justify-content: flex-end;
-        padding: 28px clamp(18px, 5vw, 64px);
+        padding: 24px clamp(16px, 5vw, 64px) max(28px, env(safe-area-inset-bottom));
       }
 
+      /* See-through card with yellow + red outer glow */
       .panel {
+        position: relative;
         width: 100%;
         max-width: 410px;
         background: var(--glass);
-        border: 1px solid var(--border);
+        border: 1.5px solid rgba(250, 204, 21, 0.75);
         border-radius: 22px;
         padding: 20px;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        box-shadow:
+          0 0 14px rgba(250, 204, 21, 0.65),
+          0 0 28px rgba(239, 68, 68, 0.55),
+          0 0 46px rgba(250, 204, 21, 0.25);
       }
 
       .profile {
@@ -138,8 +126,9 @@
         height: 68px;
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid rgba(255, 255, 255, 0.45);
-        background: rgba(30, 41, 59, 0.5);
+        border: 2px solid rgba(250, 204, 21, 0.85);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+        background: rgba(15, 23, 42, 0.45);
         flex-shrink: 0;
       }
 
@@ -147,14 +136,14 @@
         margin: 0;
         font-size: 1.45rem;
         font-weight: 800;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
       }
 
       .sub {
         margin: 3px 0 0;
         color: var(--muted);
         font-size: 0.88rem;
-        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
       }
 
       .links {
@@ -171,20 +160,21 @@
         text-align: left;
         text-decoration: none;
         color: var(--text);
-        background: rgba(10, 14, 24, 0.26);
+        background: rgba(10, 14, 24, 0.22);
         border: 1px solid var(--border);
         border-radius: 14px;
         padding: 12px 15px;
         font-weight: 600;
         font-size: 0.96rem;
         cursor: pointer;
-        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
       }
 
       .link-btn:hover {
         transform: translateY(-2px);
         background: var(--glass-hover);
-        border-color: rgba(250, 204, 21, 0.7);
+        border-color: rgba(250, 204, 21, 0.85);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
       }
 
       .tag {
@@ -201,16 +191,14 @@
     </style>
   </head>
   <body>
-    <div class="bg-fallback"></div>
-
     <div class="bg-layer">
       <video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
       <img id="bgGif" alt="Background" />
     </div>
     <div class="bg-overlay"></div>
 
-    <button id="playBtn" class="song-fab paused" type="button" aria-label="Toggle song">
-      <span id="songIcon">♪</span>
+    <button id="playBtn" class="song-fab" type="button" aria-label="Toggle song">
+      <span>♪</span>
       <span id="songLabel">Play</span>
     </button>
     <audio id="bgSong" src="/song.mp4" loop preload="auto"></audio>
@@ -219,10 +207,10 @@
       <section class="panel">
         <div class="profile">
           <img
+            id="pfpImg"
             class="pfp"
-            src="/pfp.png"
+            src="/pfp.jpg"
             alt="BieeDawgg avatar"
-            onerror="this.style.background='linear-gradient(135deg,#facc15,#a855f7)';"
           />
           <div>
             <h1 class="handle">BieeDawgg</h1>
@@ -271,21 +259,28 @@
         }
       }
 
-      (async function loadBackground() {
+      (async function loadAssets() {
         const bgVideo = document.getElementById("bgVideo");
         const bgGif = document.getElementById("bgGif");
+        const pfpImg = document.getElementById("pfpImg");
 
         if (await exists("/bg.mp4")) {
           bgVideo.src = "/bg.mp4";
           bgVideo.classList.add("active");
           bgVideo.play().catch(() => {});
-          return;
-        }
-
-        if (await exists("/bg.gif")) {
+        } else if (await exists("/bg.gif")) {
           bgGif.src = "/bg.gif";
           bgGif.classList.add("active");
         }
+
+        // Try pfp.jpg, then pfp.png, then pfp.jpeg without showing a broken icon
+        for (const candidate of ["/pfp.jpg", "/pfp.png", "/pfp.jpeg"]) {
+          if (await exists(candidate)) {
+            pfpImg.src = candidate;
+            return;
+          }
+        }
+        pfpImg.style.display = "none";
       })();
 
       const song = document.getElementById("bgSong");
@@ -294,7 +289,6 @@
       song.volume = 0.45;
 
       function syncSongUi(playing) {
-        playBtn.classList.toggle("paused", !playing);
         songLabel.textContent = playing ? "Pause" : "Play";
       }
 
@@ -309,9 +303,7 @@
         }
       }
 
-      window.addEventListener("DOMContentLoaded", () => {
-        tryPlaySong();
-      });
+      window.addEventListener("DOMContentLoaded", tryPlaySong);
 
       const unlockOnce = async () => {
         const ok = await tryPlaySong();
