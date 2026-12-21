@@ -20,31 +20,47 @@
         box-sizing: border-box;
       }
 
-      html,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #0b0d14;
+      }
+
       body {
         margin: 0;
+        padding: 0;
         width: 100%;
         min-height: 100dvh;
         font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: var(--text);
-        background: #0b0d14;
-        overflow-x: hidden;
+        background: transparent;
+        position: relative;
       }
 
+      /* Lock background to full screen on iOS Safari */
       .bg-layer {
         position: fixed;
-        inset: -24px;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
         z-index: -4;
         overflow: hidden;
         pointer-events: none;
+        transform: translateZ(0);
       }
 
       .bg-layer video,
       .bg-layer img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        min-width: 100%;
+        min-height: 100%;
         object-fit: cover;
         object-position: center;
         display: none;
@@ -56,15 +72,21 @@
 
       .bg-overlay {
         position: fixed;
-        inset: 0;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
         z-index: -3;
-        background: rgba(6, 9, 16, 0.22);
+        background: rgba(6, 9, 16, 0.16);
         pointer-events: none;
       }
 
       #snowCanvas {
         position: fixed;
-        inset: 0;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
         z-index: -1;
         pointer-events: none;
       }
@@ -315,7 +337,7 @@
       </button>
     </div>
 
-    <audio id="bgSong" src="/song.mp4" loop preload="auto"></audio>
+    <audio id="bgSong" loop preload="auto"></audio>
 
     <main class="layout">
       <section class="panel">
@@ -323,16 +345,16 @@
           <img id="pfpImg" class="pfp" src="/pfp.jpg" alt="BieeDawgg avatar" />
           <div>
             <h1 class="handle">BieeDawgg</h1>
-            <p class="sub">Just hoping the right person  &amp; notices</p>
+            <p class="sub">Just hoping the right person &amp; notices</p>
           </div>
         </div>
 
         <div class="tabs" role="tablist">
-          <button class="tab-btn" data-tab="linksTab" type="button" role="tab">Links</button>
-          <button class="tab-btn active" data-tab="playlistTab" type="button" role="tab">Playlist</button>
+          <button class="tab-btn active" data-tab="linksTab" type="button" role="tab">Links</button>
+          <button class="tab-btn" data-tab="playlistTab" type="button" role="tab">Playlist</button>
         </div>
 
-        <div id="linksTab" class="tab-panel">
+        <div id="linksTab" class="tab-panel active">
           <nav class="links" aria-label="Social links">
             <a class="link-btn" href="https://open.spotify.com/user/31g6wi4mg2ykcmbchx3flgcrpsw4?si=iApMoyrQRNa54uHYA2EydA&utm_source=copy-link" target="_blank" rel="noopener noreferrer">
               <span>Spotify</span>
@@ -361,7 +383,7 @@
           </nav>
         </div>
 
-        <div id="playlistTab" class="tab-panel active">
+        <div id="playlistTab" class="tab-panel">
           <iframe
             class="playlist-frame"
             src="https://open.spotify.com/embed/playlist/7w5zCNZJqWBxk9Ek5osA86?utm_source=generator&theme=0"
@@ -376,6 +398,8 @@
     </main>
 
     <script>
+      const toast = document.getElementById("toast");
+
       async function exists(url) {
         try {
           const res = await fetch(url, { method: "HEAD", cache: "no-store" });
@@ -462,41 +486,57 @@
         }
       }, { passive: true });
 
+      // Audio loader: checks /song.mp3 first, then /song.mp4
       const song = document.getElementById("bgSong");
       const songBtn = document.getElementById("songBtn");
       song.volume = 0.45;
+      let songReady = false;
 
       function syncSongBtn(playing) {
         songBtn.classList.toggle("off", !playing);
       }
 
-      async function tryPlaySong() {
+      (async function initSong() {
+        for (const src of ["/song.mp3", "/song.mp4"]) {
+          if (await exists(src)) {
+            song.src = src;
+            songReady = true;
+            break;
+          }
+        }
+        if (!songReady) {
+          toast.textContent = "Missing public/song.mp3";
+          return;
+        }
         try {
           await song.play();
           syncSongBtn(true);
-          return true;
         } catch {
           syncSongBtn(false);
-          return false;
         }
-      }
+      })();
 
-      window.addEventListener("DOMContentLoaded", tryPlaySong);
-
-      const unlockOnce = async () => {
-        const ok = await tryPlaySong();
-        if (ok) {
-          document.removeEventListener("pointerdown", unlockOnce);
-          document.removeEventListener("keydown", unlockOnce);
-        }
-      };
-      document.addEventListener("pointerdown", unlockOnce, { passive: true });
-      document.addEventListener("keydown", unlockOnce);
+      song.addEventListener("error", () => {
+        const code = song.error ? song.error.code : "unknown";
+        toast.textContent = `Audio error (code ${code})`;
+        syncSongBtn(false);
+      });
 
       songBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
+        if (!songReady) {
+          toast.textContent = "Missing public/song.mp3";
+          return;
+        }
         if (song.paused) {
-          await tryPlaySong();
+          try {
+            await song.play();
+            syncSongBtn(true);
+            toast.textContent = "";
+          } catch {
+            toast.textContent = "Tap again to allow audio";
+            syncSongBtn(false);
+          }
         } else {
           song.pause();
           syncSongBtn(false);
@@ -514,7 +554,6 @@
       });
 
       const discordBtn = document.getElementById("discordBtn");
-      const toast = document.getElementById("toast");
       discordBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText("_2bieebiee");
