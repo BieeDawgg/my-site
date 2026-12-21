@@ -149,7 +149,7 @@
 
       .panel {
         width: 100%;
-        max-width: 410px;
+        max-width: 440px;
         background: var(--glass);
         border: 1.5px solid rgba(250, 204, 21, 0.85);
         border-radius: 22px;
@@ -277,13 +277,12 @@
         color: var(--muted);
       }
 
-      /* Compact Spotify embed so there is no empty gray box */
       .playlist-frame {
         width: 100%;
-        height: 152px;
-        border: 1px solid rgba(250, 204, 21, 0.65);
+        height: clamp(215px, 34dvh, 270px);
+        border: 1px solid rgba(250, 204, 21, 0.72);
         border-radius: 14px;
-        background: rgba(10, 14, 24, 0.5);
+        background: rgba(10, 14, 24, 0.45);
         display: block;
       }
 
@@ -324,7 +323,7 @@
           <img id="pfpImg" class="pfp" src="/pfp.jpg" alt="BieeDawgg avatar" />
           <div>
             <h1 class="handle">BieeDawgg</h1>
-            <p class="sub">Socials, playlists &amp; vibes</p>
+            <p class="sub">Just hoping the right person  &amp; notices</p>
           </div>
         </div>
 
@@ -483,6 +482,16 @@
       }
 
       window.addEventListener("DOMContentLoaded", tryPlaySong);
+
+      const unlockOnce = async () => {
+        const ok = await tryPlaySong();
+        if (ok) {
+          document.removeEventListener("pointerdown", unlockOnce);
+          document.removeEventListener("keydown", unlockOnce);
+        }
+      };
+      document.addEventListener("pointerdown", unlockOnce, { passive: true });
+      document.addEventListener("keydown", unlockOnce);
 
       songBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
