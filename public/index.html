@@ -337,7 +337,7 @@
       </button>
     </div>
 
-    <audio id="bgSong" loop preload="auto"></audio>
+    <audio id="bgSong" autoplay loop playsinline preload="auto"></audio>
 
     <main class="layout">
       <section class="panel">
@@ -486,14 +486,52 @@
         }
       }, { passive: true });
 
-      // Audio loader: checks /song.mp3 first, then /song.mp4
+      // Audio autoplay + first-gesture unlock (checks /song.mp3 first, then /song.mp4)
       const song = document.getElementById("bgSong");
       const songBtn = document.getElementById("songBtn");
       song.volume = 0.45;
       let songReady = false;
+      let userPaused = false;
+      let unlockListenersAttached = false;
 
       function syncSongBtn(playing) {
         songBtn.classList.toggle("off", !playing);
+      }
+
+      function removeUnlockListeners() {
+        if (!unlockListenersAttached) return;
+        document.removeEventListener("pointerdown", unlockAutoplay, true);
+        document.removeEventListener("touchstart", unlockAutoplay, true);
+        document.removeEventListener("keydown", unlockAutoplay, true);
+        unlockListenersAttached = false;
+      }
+
+      async function attemptAutoplay() {
+        if (!songReady || userPaused) return false;
+        try {
+          song.muted = false;
+          await song.play();
+          syncSongBtn(true);
+          toast.textContent = "";
+          removeUnlockListeners();
+          return true;
+        } catch {
+          syncSongBtn(false);
+          return false;
+        }
+      }
+
+      async function unlockAutoplay() {
+        if (!songReady || userPaused) return;
+        await attemptAutoplay();
+      }
+
+      function attachUnlockListeners() {
+        if (unlockListenersAttached) return;
+        document.addEventListener("pointerdown", unlockAutoplay, { capture: true, passive: true });
+        document.addEventListener("touchstart", unlockAutoplay, { capture: true, passive: true });
+        document.addEventListener("keydown", unlockAutoplay, { capture: true });
+        unlockListenersAttached = true;
       }
 
       (async function initSong() {
@@ -508,13 +546,22 @@
           toast.textContent = "Missing public/song.mp3";
           return;
         }
-        try {
-          await song.play();
-          syncSongBtn(true);
-        } catch {
-          syncSongBtn(false);
+        song.load();
+        attachUnlockListeners();
+        const played = await attemptAutoplay();
+        if (!played) {
+          toast.textContent = "Tap anywhere to start song";
         }
       })();
+
+      song.addEventListener("canplaythrough", () => {
+        if (songReady && !userPaused && song.paused) {
+          attemptAutoplay();
+        }
+      });
+
+      song.addEventListener("play", () => syncSongBtn(true));
+      song.addEventListener("pause", () => syncSongBtn(false));
 
       song.addEventListener("error", () => {
         const code = song.error ? song.error.code : "unknown";
@@ -529,15 +576,13 @@
           return;
         }
         if (song.paused) {
-          try {
-            await song.play();
-            syncSongBtn(true);
-            toast.textContent = "";
-          } catch {
+          userPaused = false;
+          const ok = await attemptAutoplay();
+          if (!ok) {
             toast.textContent = "Tap again to allow audio";
-            syncSongBtn(false);
           }
         } else {
+          userPaused = true;
           song.pause();
           syncSongBtn(false);
         }
