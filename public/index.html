@@ -299,6 +299,39 @@
         color: var(--muted);
       }
 
+      /* Sub-tabs inside Playlist tab */
+      .sub-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .sub-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .sub-tab-btn {
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 11px;
+        background: rgba(10, 14, 24, 0.32);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+
+      .sub-tab-btn.active {
+        background: rgba(250, 204, 21, 0.25);
+        border-color: var(--yellow);
+        color: var(--text);
+      }
+
       .playlist-frame {
         width: 100%;
         height: clamp(215px, 34dvh, 270px);
@@ -318,8 +351,8 @@
   </head>
   <body>
     <div class="bg-layer">
-      <video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
       <img id="bgGif" alt="Background" />
+      <video id="bgVideo" autoplay loop muted playsinline preload="auto"></video>
     </div>
     <div class="bg-overlay"></div>
     <canvas id="snowCanvas"></canvas>
@@ -384,12 +417,55 @@
         </div>
 
         <div id="playlistTab" class="tab-panel">
+          <div class="sub-tabs" role="tablist" aria-label="Spotify tabs">
+            <button
+              class="sub-tab-btn active"
+              type="button"
+              role="tab"
+              data-embed="https://open.spotify.com/embed/playlist/7w5zCNZJqWBxk9Ek5osA86?utm_source=generator&theme=0"
+            >
+              Mix 1
+            </button>
+            <button
+              class="sub-tab-btn"
+              type="button"
+              role="tab"
+              data-embed="https://open.spotify.com/embed/playlist/2tftac5nT2vFzcuQ1QpqyH?utm_source=generator&theme=0"
+            >
+              Mix 2
+            </button>
+            <button
+              class="sub-tab-btn"
+              type="button"
+              role="tab"
+              data-embed="https://open.spotify.com/embed/artist/0Y6dVaC9DZtPNH4591M42W?utm_source=generator&theme=0"
+            >
+              Artist
+            </button>
+            <button
+              class="sub-tab-btn"
+              type="button"
+              role="tab"
+              data-embed="https://open.spotify.com/embed/playlist/2TwhsZSR9UdObZBPS0p92Z?utm_source=generator&theme=0"
+            >
+              Mix 3
+            </button>
+            <button
+              class="sub-tab-btn"
+              type="button"
+              role="tab"
+              data-embed="https://open.spotify.com/embed/playlist/7hpBrZuGIsxZ2tUnOvXAq6?utm_source=generator&theme=0"
+            >
+              Mix 4
+            </button>
+          </div>
           <iframe
+            id="spotifyEmbed"
             class="playlist-frame"
             src="https://open.spotify.com/embed/playlist/7w5zCNZJqWBxk9Ek5osA86?utm_source=generator&theme=0"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
-            title="BieeDawgg Spotify Playlist"
+            title="BieeDawgg Spotify Embed"
           ></iframe>
         </div>
 
@@ -410,17 +486,17 @@
       }
 
       (async function loadAssets() {
-        const bgVideo = document.getElementById("bgVideo");
         const bgGif = document.getElementById("bgGif");
+        const bgVideo = document.getElementById("bgVideo");
         const pfpImg = document.getElementById("pfpImg");
 
-        if (await exists("/bg.mp4")) {
+        if (await exists("/bg.gif")) {
+          bgGif.src = "/bg.gif";
+          bgGif.classList.add("active");
+        } else if (await exists("/bg.mp4")) {
           bgVideo.src = "/bg.mp4";
           bgVideo.classList.add("active");
           bgVideo.play().catch(() => {});
-        } else if (await exists("/bg.gif")) {
-          bgGif.src = "/bg.gif";
-          bgGif.classList.add("active");
         }
 
         for (const candidate of ["/pfp.jpg", "/pfp.png", "/pfp.jpeg"]) {
@@ -477,7 +553,7 @@
         document.body.appendChild(ripple);
         setTimeout(() => ripple.remove(), 520);
 
-        if (e.target.closest(".tab-btn")) {
+        if (e.target.closest(".tab-btn, .sub-tab-btn")) {
           playPopSound("tab");
         } else if (e.target.closest("a.link-btn")) {
           playPopSound("link");
@@ -486,7 +562,6 @@
         }
       }, { passive: true });
 
-      // Audio autoplay + first-gesture unlock (checks /song.mp3 first, then /song.mp4)
       const song = document.getElementById("bgSong");
       const songBtn = document.getElementById("songBtn");
       song.volume = 0.45;
@@ -595,6 +670,15 @@
           const targetId = btn.dataset.tab;
           tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
           tabPanels.forEach((p) => p.classList.toggle("active", p.id === targetId));
+        });
+      });
+
+      const subTabBtns = document.querySelectorAll(".sub-tab-btn");
+      const spotifyEmbed = document.getElementById("spotifyEmbed");
+      subTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          subTabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          spotifyEmbed.src = btn.dataset.embed;
         });
       });
 
